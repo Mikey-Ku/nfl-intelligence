@@ -13,11 +13,11 @@ from collections.abc import Iterable
 
 import numpy as np
 from PySide6.QtCore import QPoint, Qt, QThread, QTimer, Signal, Slot
-from PySide6.QtGui import QColor, QFont, QGuiApplication, QImage, QPainter, QPen
+from PySide6.QtGui import QGuiApplication, QImage, QPainter
 from PySide6.QtWidgets import QApplication, QWidget
 
 from .capture import Region, ScreenSource
-from .draw import LINE_COLORS, minimap, pile_outlines, player_label, team_color
+from .draw import minimap, paint_film
 from .field import draw_field
 from .panel import render_panel
 from .schema import FrameResult
@@ -103,26 +103,7 @@ class OverlayWindow(QWidget):
             return
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        painter.setFont(QFont("Menlo", 11))
-        s = 1.0 / self.scale
-        for name, pts in self.result.lines:
-            b, g, r = LINE_COLORS.get(name, (255, 255, 255))
-            painter.setPen(QPen(QColor(r, g, b, 200), 3))
-            for (ax, ay), (bx, by) in zip(pts, pts[1:]):
-                painter.drawLine(int(ax * s), int(ay * s), int(bx * s), int(by * s))
-        for rect, _ in pile_outlines(self.result.players):  # one outline round a pile, nobody in it named
-            x1, y1, x2, y2 = (v * s for v in rect)
-            painter.setPen(QPen(QColor(235, 235, 235, 230), 2))
-            painter.drawRect(int(x1), int(y1), int(x2 - x1), int(y2 - y1))
-            painter.drawText(int(x1), int(y1) - 4, "pile")
-        for p in self.result.players:
-            if p.role == "OFF" or p.pile:      # officials and strays get no box
-                continue
-            b, g, r = team_color(p.team)
-            painter.setPen(QPen(QColor(r, g, b, 230), 2))
-            x1, y1, x2, y2 = (v * s for v in p.box)
-            painter.drawRect(int(x1), int(y1), int(x2 - x1), int(y2 - y1))
-            painter.drawText(int(x1), int(y1) - 3, player_label(p))
+        paint_film(painter, self.result, 1.0, scale=1.0 / self.scale)
         if self._minimap is not None:
             target_w = int(self.width() * 0.3)
             img = self._minimap.scaledToWidth(target_w, Qt.TransformationMode.SmoothTransformation)

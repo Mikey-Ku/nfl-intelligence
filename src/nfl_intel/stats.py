@@ -34,6 +34,7 @@ class PanelSection:
     # who is out there, a line at a time: [("WR", [("Jeudy", True), ("Bond", False)]), ...] where True is a
     # player the film has put a name on
     roster: list[list[tuple[str, list[tuple[str, bool]]]]] = field(default_factory=list)
+    side: str | None = None                        # "offense" / "defense": when known, the block wears that side's colour
 
 
 @dataclass

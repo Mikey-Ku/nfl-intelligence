@@ -94,6 +94,7 @@ class Analysis:
     throw: object = None                     # decision.ThrowGrade once the ball has been thrown and the throw graded
     notes: list[str] = field(default_factory=list)
     named: set[tuple[str, int]] = field(default_factory=set)        # ("offense", 4): listed players the film has found, by number or look
+    numbers: dict[int, int] = field(default_factory=dict)            # slot id -> jersey number, for the players the film has named
 
 
 @dataclass
@@ -199,7 +200,7 @@ class AnalysisView:
         b = {s.index: s for s in self.history[int(np.argmin(np.abs(times - t1)))][1]}
         va = max((s.expected_yards for s in a.values()), default=0.0)
         vb = max((s.expected_yards for s in b.values()), default=0.0)
-        return what_changed(a, b, vb >= va)
+        return what_changed(a, b, vb >= va, {s.index: s.label for s in self.history[-1][1]})
 
     def headline(self) -> str:
         rec = self.last.record
@@ -212,9 +213,9 @@ class AnalysisView:
         rec = a.record
         listed = rec.on_field if rec is not None else None
         has_ball = a.anchor.offense_team if a.anchor is not None else a.offense_team
-        offense = PanelSection(f"{rec.header.offense} offense" if rec is not None and rec.header.offense else "Offense", has_ball)
+        offense = PanelSection(f"{rec.header.offense} offense" if rec is not None and rec.header.offense else "Offense", has_ball, side="offense")
         defense = PanelSection(f"{rec.defense} defense" if rec is not None and rec.defense else "Defense",
-                               None if has_ball is None else 1 - has_ball)
+                               None if has_ball is None else 1 - has_ball, side="defense")
         play = PanelSection("This play")
         if listed is not None:
             if listed.personnel:
@@ -573,6 +574,21 @@ class PlayAnalyzer(AnalysisView):
         self.labels.update(named)
         for s in self.tracker.slots:
             s.label = self.labels.get(s.id)
+
+    def _jersey_numbers(self) -> dict[int, int]:
+        """Each named player's jersey number, by slot: from the number read or the look, else
+        from his name when only one man on his side's list has it."""
+        out = {sid: listed.number for found in (self.by_look, self.by_number) for sid, listed in found.items()}
+        listed = self.record.on_field if self.record is not None else None
+        if listed is not None:
+            for sid, name in self.labels.items():
+                if sid in out or sid not in self.roles:
+                    continue
+                roster = listed.offense if self.roles[sid] in OFFENSE_ROLES else listed.defense
+                same = [p for p in roster if p.last_name == name]
+                if len(same) == 1:
+                    out[sid] = same[0].number
+        return out
 
     def _name_receivers(self) -> None:
         """Put names on the receivers the formation identifies beyond doubt."""
@@ -938,6 +954,7 @@ class PlayAnalyzer(AnalysisView):
             elif since > LIVE_FOR:
                 out.coverage = self._held[1]
             out.throw = self.throw
+        out.numbers = self._jersey_numbers()
         self.last = out
         return out
 

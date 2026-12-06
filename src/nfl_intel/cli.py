@@ -197,49 +197,51 @@ def _compose(frame, res, snap, tracker, fixed: bool = False) -> np.ndarray:
     """The annotated field, the top-down view and the stats panel side by side, 900 pixels high.
     `fixed` gives every frame the same size (for video): the film is letterboxed into 1600
     pixels and the top-down slot is kept even while there is nothing to draw in it."""
+    from . import style
     from .draw import annotate
     from .panel import qimage_to_bgr, render_panel
+    from .topdown import rounded
 
-    base = frame
+    page = style.bgr(style.PAGE)
     registrar = getattr(tracker, "registrar", None)
     analysis = getattr(tracker, "analysis", None)
     anchor = analysis.anchor if analysis is not None else None
-    if registrar is not None and registrar.locked and registrar.rect is not None:
-        from .registration import draw_grid
-
-        base = draw_grid(frame, registrar.H, registrar.rect, label=None if anchor is None else anchor.yard_name)
-    img = annotate(base, res)
+    grid = (registrar.H, registrar.rect) if registrar is not None and registrar.locked and registrar.rect is not None else None
+    best = analysis.best.label if analysis is not None and analysis.best is not None else None
+    img = annotate(frame, res, offense_team=anchor.offense_team if anchor is not None else None, grid=grid, best=best, caption=False)
     rect = film_rect(frame, tracker)
     if rect is not None:                               # the film alone: none of the page it plays in
         x1, y1, x2, y2 = rect
         img = img[y1:y2, x1:x2]
-    height = 900
-    gap = np.full((height, 16, 3), 20, dtype=np.uint8)
+    height, pad = 900, 16
+    gap = np.full((height, pad, 3), page, np.uint8)
+
+    def slot(img, width):
+        out = np.full((height, width, 3), page, np.uint8)
+        k = min(width / img.shape[1], height / img.shape[0])
+        small = cv2.resize(img, (int(img.shape[1] * k), int(img.shape[0] * k)), interpolation=cv2.INTER_AREA) if k != 1 else img
+        oy, ox = (height - small.shape[0]) // 2, (width - small.shape[1]) // 2
+        out[oy : oy + small.shape[0], ox : ox + small.shape[1]] = rounded(small)
+        return out
+
     if fixed:
-        k = min(1600 / img.shape[1], height / img.shape[0])
-        small = cv2.resize(img, (int(img.shape[1] * k), int(img.shape[0] * k)), interpolation=cv2.INTER_AREA)
-        img = np.full((height, 1600, 3), 20, dtype=np.uint8)
-        oy, ox = (height - small.shape[0]) // 2, (1600 - small.shape[1]) // 2
-        img[oy : oy + small.shape[0], ox : ox + small.shape[1]] = small
+        img = slot(img, 1600)
     else:
-        img = cv2.resize(img, (int(img.shape[1] * height / img.shape[0]), height), interpolation=cv2.INTER_AREA)
-    panel = qimage_to_bgr(render_panel(snap, 320, 600, dpr=1.5))
-    parts = [img, gap]
+        img = rounded(cv2.resize(img, (int(img.shape[1] * height / img.shape[0]), height), interpolation=cv2.INTER_AREA))
+    panel = np.full((height, 480, 3), page, np.uint8)
+    drawn = qimage_to_bgr(render_panel(snap, 320, 600, dpr=1.5), background=style.PAGE[::-1])
+    panel[: drawn.shape[0], : drawn.shape[1]] = drawn[:height]
+    parts = [gap, img, gap]
     if anchor is not None and analysis.players:
         from .topdown import draw_topdown, view_for
 
         top = draw_topdown(view_for(analysis, height), analysis)
-        if fixed:                                      # the slice of field shown is 40 to 50 yards long: one slot fits both
-            slot = np.full((height, 850, 3), 20, dtype=np.uint8)
-            k = min(850 / top.shape[1], 1.0)
-            top = cv2.resize(top, (int(top.shape[1] * k), int(top.shape[0] * k)), interpolation=cv2.INTER_AREA) if k < 1 else top
-            oy, ox = (height - top.shape[0]) // 2, (850 - top.shape[1]) // 2
-            slot[oy : oy + top.shape[0], ox : ox + top.shape[1]] = top
-            top = slot
-        parts += [top, gap]
+        parts += [slot(top, 850) if fixed else rounded(top), gap]
     elif fixed:
-        parts += [np.full((height, 850, 3), 20, dtype=np.uint8), gap]
-    return np.hstack(parts + [panel])
+        parts += [np.full((height, 850, 3), page, np.uint8), gap]
+    out = np.hstack(parts + [panel, gap])
+    edge = np.full((pad, out.shape[1], 3), page, np.uint8)
+    return np.vstack([edge, out, edge])
 
 
 def _shot(frame, res, snap, tracker, path: Path) -> None:
@@ -422,7 +424,7 @@ def cmd_run(args) -> None:
 
     from .draw import annotate
 
-    app = QGuiApplication.instance() or QGuiApplication([])   # the stats panel renders with Qt
+    app = QGuiApplication.instance() or QGuiApplication([])   # noqa: F841  (the stats panel renders with Qt)
 
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)

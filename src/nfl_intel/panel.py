@@ -10,17 +10,17 @@ import numpy as np
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QFont, QImage, QPainter, QPainterPath, QPen
 
+from . import style
 from .draw import team_color
 from .stats import PanelSection, StatsSnapshot
 
-BG = QColor(14, 16, 20, 238)
-CARD = QColor(255, 255, 255, 14)
-TEXT = QColor(240, 240, 242)
-MUTED = QColor(150, 156, 168)
-GOOD = QColor(88, 204, 130)
-BAD = QColor(238, 96, 96)
-LINE = QColor(255, 255, 255, 40)
-FONT = "Helvetica Neue"
+BG = QColor(*style.PAGE, 238)
+CARD = QColor(255, 255, 255, 12)
+TEXT = QColor(*style.TEXT)
+MUTED = QColor(*style.MUTED)
+GOOD = QColor(*style.GOOD)
+BAD = QColor(*style.BAD)
+LINE = QColor(255, 255, 255, 34)
 
 
 def _team_qcolor(team: int | None) -> QColor:
@@ -29,7 +29,8 @@ def _team_qcolor(team: int | None) -> QColor:
 
 
 def _font(size: float, bold: bool = False) -> QFont:
-    f = QFont(FONT)
+    f = QFont()
+    f.setFamilies(style.FONTS)
     f.setPointSizeF(size)
     f.setBold(bold)
     return f
@@ -73,9 +74,9 @@ def _section(p: QPainter, m: float, y: float, w: float, section: PanelSection) -
     """One block: its title beside the side's colour, its rows, then who is out there by
     position, the players the film has named in white and the rest of the list in grey."""
     x = m
-    if section.team is not None:
+    if section.side is not None or section.team is not None:
         p.setPen(Qt.PenStyle.NoPen)
-        p.setBrush(_team_qcolor(section.team))
+        p.setBrush(QColor(*style.side_rgb(section.side)) if section.side else _team_qcolor(section.team))
         p.drawEllipse(QPointF(m + 4, y - 3.5), 4, 4)
         x += 14
     _label(p, x, y, section.title)
@@ -118,7 +119,7 @@ def _tracking_line(p: QPainter, m: float, y: float, w: float, height: float, s: 
     if height - y < 14:
         return
     p.setFont(_font(8.5))
-    p.setPen(BAD if s.reacquired > 3 or s.lost > 3 else MUTED)
+    p.setPen(MUTED)
     p.drawText(QPointF(m, max(y, height - 12.0)), f"Tracking   {s.active_ids} in sight   {s.reacquired} picked up late   {s.lost} lost")
 
 

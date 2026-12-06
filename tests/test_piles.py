@@ -79,4 +79,4 @@ def test_a_pile_is_drawn_as_one_outline_with_nobody_in_it_named():
     frame = np.zeros((300, 800, 3), np.uint8)
     out = annotate(frame, FrameResult(0, 0.0, (800, 300), men))
     assert out[96:100, 496:540].max() > 200                                    # the outline is there
-    assert (out[100, 512:516] == 0).all()                                      # and no box of his own on a man inside it
+    assert out[100, 512:516].max() < 60                                       # only the pile's faint shade: no ring or box of his own

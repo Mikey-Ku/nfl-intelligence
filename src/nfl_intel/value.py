@@ -152,11 +152,13 @@ def play_value(scores: list[ReceiverScore]) -> tuple[float, ReceiverScore | None
     return max(0.0, best.expected_yards), best
 
 
-def what_changed(before: dict, after: dict, rising: bool) -> str:
+def what_changed(before: dict, after: dict, rising: bool, names: dict | None = None) -> str:
     """One sentence on the receiver whose expected yards moved most between two moments.
 
     `before` and `after` map a receiver's index to his ReceiverScore at each moment;
-    `rising` says whether the play value went up between them."""
+    `rising` says whether the play value went up between them. `names` (index -> label)
+    gives the name he goes by now, when it has been read since: the panel then says
+    "Coker opens up" all play, not "R3" before the number was read and "Coker" after."""
     pick, change = None, 0.0
     for idx, s1 in after.items():
         if idx in before:
@@ -166,12 +168,13 @@ def what_changed(before: dict, after: dict, rising: bool) -> str:
     if pick is None:
         return ""
     s0, s1 = before[pick], after[pick]
+    who = (names or {}).get(pick) or s1.label
     if rising:
         if s1.separation - s0.separation >= 0.5:
-            return f"{s1.label} opens up, {s0.separation:.1f} to {s1.separation:.1f} yd of space"
+            return f"{who} opens up, {s0.separation:.1f} to {s1.separation:.1f} yd of space"
         if s1.depth - s0.depth >= 1.0:
-            return f"{s1.label} gets deeper, {s0.depth:.0f} to {s1.depth:.0f} yd downfield"
-        return f"{s1.label} becomes the better throw"
+            return f"{who} gets deeper, {round(s0.depth)} to {round(s1.depth)} yd downfield"
+        return f"{who} becomes the better throw"
     if s1.separation - s0.separation <= -0.5:
-        return f"{s1.label} gets covered, {s0.separation:.1f} to {s1.separation:.1f} yd of space"
-    return f"{s1.label} defender closing, catch chance {s0.p_catch:.0%} to {s1.p_catch:.0%}"
+        return f"{who} gets covered, {s0.separation:.1f} to {s1.separation:.1f} yd of space"
+    return f"{who}'s defender closes, catch chance {s0.p_catch:.0%} to {s1.p_catch:.0%}"
