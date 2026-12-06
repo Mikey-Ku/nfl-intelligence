@@ -1,4 +1,5 @@
-"""Fetch the public nflverse files the analysis reads: play-by-play, FTN charting, participation.
+"""Fetch the public nflverse files the analysis reads: play-by-play, FTN charting, participation,
+and Next Gen Stats' published per-player numbers (one file each for all seasons, for `nfl ngs-check`).
 
 They are release assets of github.com/nflverse/nflverse-data, rebuilt during the season as
 games finish, so a play from last night needs a fresh copy. Nothing here needs an account.
@@ -15,6 +16,9 @@ FILES = {
     "play-by-play": "pbp/play_by_play_{season}.parquet",
     "charting": "ftn_charting/ftn_charting_{season}.parquet",
     "participation": "pbp_participation/pbp_participation_{season}.parquet",
+    "ngs-passing": "nextgen_stats/ngs_passing.parquet",
+    "ngs-receiving": "nextgen_stats/ngs_receiving.parquet",
+    "ngs-rushing": "nextgen_stats/ngs_rushing.parquet",
 }
 
 

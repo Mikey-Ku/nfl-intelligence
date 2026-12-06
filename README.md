@@ -7,7 +7,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white" alt="Python 3.12">
   <img src="https://img.shields.io/badge/built%20on-Apple%20silicon-000000?logo=apple&logoColor=white" alt="Built on Apple silicon">
-  <img src="https://img.shields.io/badge/tests-218%20passing-2ea44f" alt="218 tests">
+  <img src="https://img.shields.io/badge/tests-224%20passing-2ea44f" alt="224 tests">
   <img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT">
 </p>
 
@@ -78,11 +78,20 @@ never seen in training.
 | Players named by number, a play | 5.7 | 0.7 |
 | Tracked against hand-clicked positions | 0.78 to 1.02 yd | 0.84 yd |
 
+**Against Next Gen Stats.** `nfl ngs-check` measures the numbers NGS publishes on the film
+and sets them beside NGS's for the same players in the same games. First the definitions: on
+the league's own 2023 tracking, our separation matches NGS's (r 0.87, 0.1 yd apart) and so
+does time to throw (r 0.88). Then the film: separation shows no lean against NGS (-0.13 yd
+on average over five receivers), with three of the five as close as perfect tracking on the
+same few plays would usually be; time to the line is 0.15 to 0.5 s off for three runners.
+Time to throw is right in one game and a second short in the other, which the check traces
+to the film not seeing the ball (below). A small sample, 17 player-games.
+
 **Not solved yet:**
 
 - **Who is who in a crowd.** 13 identity changes a play against a target of 2. A pile is drawn as one area, and nobody in it is named until he comes out.
 - **Dark jerseys.** The number reader has seen mostly light ones, so names barely carry to a new game.
-- **The throw.** Without tracking the ball, the moment of the throw is a guess, so the throw grade is rough.
+- **The throw.** Without tracking the ball, the moment of the throw is estimated: it ranks quarterbacks by how long they hold the ball but keeps only half the gap between them, and the throw grade is rough.
 - **One source.** It reads NFL Pro's sideline view; the end-zone angle and TV broadcasts aren't mapped.
 
 [docs/STATUS.md](docs/STATUS.md) has every number and how to check it.

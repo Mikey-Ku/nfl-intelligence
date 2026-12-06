@@ -88,6 +88,18 @@ plays of 14 frames each, four from Panthers at Browns and one from the unseen ni
 Five plays are a small sample. Position held on every one, the unseen game included.
 Identity holds between the teams and not among teammates in a pile.
 
+**Against Next Gen Stats** (`nfl ngs-check` on `outputs/v14`, 2026-12-06; NGS's published
+per-player numbers from nflverse; details in [STATUS.md](STATUS.md#against-next-gen-stats-2026-12-06)):
+
+| | |
+|---|---|
+| Our separation on the league's own 2023 tracking, against NGS's weekly numbers | r 0.87, 0.11 yd apart on average, 966 player-weeks |
+| Our time to throw, the same way | r 0.88, 0.19 s apart, 452 player-weeks |
+| Separation on film against NGS, same player, same game | no lean (-0.13 yd on average over 5 receivers, 9 plays); 3 of 5 as close as perfect tracking would usually be on so few plays |
+| Time to the line on film against NGS | 2.44 / 3.17 / 2.60 s against 2.59 / 2.66 / 2.99 for three runners |
+| Time to throw on film against NGS | right in one game (2.71 vs 2.73 s), a second short in the other |
+| The film's throw timing on BDB tracking | orders quarterbacks (r 0.78) but keeps 48% of the gap between them |
+
 **The models** (held-out weeks 15-18 of the 2023 season, `nfl value-train`):
 
 | | |
