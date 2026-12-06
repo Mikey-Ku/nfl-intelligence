@@ -37,35 +37,54 @@ HEIGHT, BAR = 900, 70
 
 
 def caption_bar(width: int, text: str) -> np.ndarray:
-    bar = np.full((BAR, width, 3), 14, dtype=np.uint8)
-    size = 0.95
-    while cv2.getTextSize(text, cv2.FONT_HERSHEY_SIMPLEX, size, 2)[0][0] > width - 40 and size > 0.5:
-        size -= 0.05
-    cv2.putText(bar, text, (20, 46), cv2.FONT_HERSHEY_SIMPLEX, size, (235, 235, 235), 2, cv2.LINE_AA)
-    return bar
+    """The caption over each segment, in the panel's typeface."""
+    from PySide6.QtCore import QRectF, Qt
+    from PySide6.QtGui import QFont, QImage, QPainter
+
+    from nfl_intel import style
+    from nfl_intel.topdown import font, qcolor, to_bgr
+
+    img = QImage(width, BAR, QImage.Format.Format_RGB32)
+    img.fill(qcolor(style.PAGE))
+    p = QPainter(img)
+    p.setRenderHint(QPainter.RenderHint.TextAntialiasing)
+    size = 26.0
+    p.setFont(font(size, QFont.Weight.DemiBold))
+    while p.fontMetrics().horizontalAdvance(text) > width - 48 and size > 14:
+        size -= 1
+        p.setFont(font(size, QFont.Weight.DemiBold))
+    head, _, rest = text.partition(". ")
+    p.setPen(qcolor(style.TEXT))
+    p.drawText(QRectF(24, 0, width - 48, BAR), Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft, head + ".")
+    x = 24 + p.fontMetrics().horizontalAdvance(head + ". ")
+    p.setFont(font(size))
+    p.setPen(qcolor(style.MUTED))
+    p.drawText(QRectF(x, 0, width - x - 24, BAR), Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft, rest)
+    p.end()
+    return to_bgr(img)
 
 
-def topdown_only(tracker, snap, caption_width: int) -> np.ndarray:
+def topdown_only(tracker, snap, caption_width: int, trails: dict) -> np.ndarray:
+    from nfl_intel import style
+    from nfl_intel.topdown import compose, rounded
+
     a = getattr(tracker, "analysis", None)
     panel = qimage_to_bgr(render_panel(snap, 320, 600, dpr=1.5))
-    slot = np.full((HEIGHT, 850, 3), 20, dtype=np.uint8)
+    slot = np.full((HEIGHT, 850, 3), style.bgr(style.PAGE), dtype=np.uint8)
     if a is not None and a.anchor is not None and a.players:
-        top = draw_topdown(view_for(a, HEIGHT), a)
+        top = draw_topdown(view_for(a, HEIGHT), a, trails)
         k = min(850 / top.shape[1], 1.0)
         if k < 1:
             top = cv2.resize(top, (int(top.shape[1] * k), int(top.shape[0] * k)), interpolation=cv2.INTER_AREA)
         oy, ox = (HEIGHT - top.shape[0]) // 2, (850 - top.shape[1]) // 2
-        slot[oy : oy + top.shape[0], ox : ox + top.shape[1]] = top
-    else:
-        cv2.putText(slot, "waiting for a mapped sideline view", (120, HEIGHT // 2), cv2.FONT_HERSHEY_SIMPLEX, 0.9, (180, 190, 180), 2, cv2.LINE_AA)
-    gap = np.full((HEIGHT, 16, 3), 20, dtype=np.uint8)
-    return np.hstack([slot, gap, panel])
+        slot[oy : oy + top.shape[0], ox : ox + top.shape[1]] = rounded(top)
+    return compose(slot, panel)
 
 
 def main() -> None:
     from PySide6.QtGui import QGuiApplication
 
-    app = QGuiApplication.instance() or QGuiApplication([])    # the panel draws with Qt
+    app = QGuiApplication.instance() or QGuiApplication([])    # noqa: F841  (the panel draws with Qt)
     ap = argparse.ArgumentParser()
     ap.add_argument("--out-dir", default="outputs/showcase")
     ap.add_argument("--only", type=int, default=None, help="build one segment (index) for a quick look")
@@ -82,12 +101,12 @@ def main() -> None:
     for clip, start, stop, caption in segments:
         src = VideoSource(clip, start=start, stop=stop)
         tracker, stats = _build_live(model_args, fps=src.fps)
-        n = 0
+        n, trails = 0, {}
         for idx, t, frame in src:
             res = tracker.process(frame, idx, t)
             snap = stats.update(res, tracker.field.bbox if tracker.field is not None else None)
             side = _compose(frame, res, snap, tracker, fixed=True)
-            top = topdown_only(tracker, snap, side.shape[1])
+            top = topdown_only(tracker, snap, side.shape[1], trails)
             for name, picture in (("sideline", side), ("topdown", top)):
                 picture = np.vstack([caption_bar(picture.shape[1], caption), picture])
                 w = 1920 if name == "sideline" else 1280

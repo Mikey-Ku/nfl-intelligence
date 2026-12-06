@@ -85,8 +85,9 @@ those rows, so anything built on the Big Data Bowl layout can read it.
 | `stats.py` | `LiveStats`: play segmentation, players per team, tracking health, the value history with its biggest swings, and the panel's blocks (`PanelSection`) when the caller has them. Everything football-specific is plugged in as a function, so the panel works with or without the analysis. |
 | `panel.py` | Draws the side panel with QPainter from a `StatsSnapshot`. One renderer for the live window, the test images and the tests. With a play read it draws the play, its value and swings, then a block for the offense and one for the defense (formation or look, grouping, what it is doing now, the eleven by position with the players the film has found in white); with tracking alone it draws the counts per jersey group and the tracking health. |
 | `overlay.py` | The live windows: a transparent click-through overlay over the video and a docked panel, with a worker thread running the pipeline. |
-| `topdown.py` | The top-down view of an anchored play on a slice of the real field, and `TopDownWriter` for `nfl run --topdown`. A pile is one shaded area with its head count and a small mark for each man in his side's colour. |
-| `draw.py` | OpenCV drawing: boxes and labels on a frame, the minimap. A pile gets one outline and no names (`pile_groups`, `pile_outlines`). |
+| `style.py` | The one palette and typeface everything is drawn in. Each side of the ball wears its team's colours (`play_colors`: a hand-picked on-field colour for each of the 32 teams, the second colour when the two teams clash or a team is too near the best-throw green); blue for the offense and orange for the defense until the play is read. |
+| `topdown.py` | The top-down view of an anchored play on a slice of the real field, drawn with QPainter, and `TopDownWriter` for `nfl run --topdown`. Flat discs with the jersey number inside when it was read, fading trails, labels placed where they cover nobody (the QB, receivers with their expected yards, named defenders). A pile is one shaded area with its head count and a small mark for each man in his side's colour. |
+| `draw.py` | Drawing on the film: a ring under each player's feet in his side's colour, a name chip over the players that matter, the field model drawn faintly (`annotate`); the minimap. A pile gets one outline and no names (`pile_groups`, `pile_outlines`). |
 | `replay.py` | `nfl replay`: a top-down video from a saved CSV. |
 
 ### Training and checking
@@ -113,14 +114,15 @@ those rows, so anything built on the Big Data Bowl layout can read it.
 | Path | What it is |
 |---|---|
 | `scripts/make_showcase.py` | Builds the two showcase videos from chosen plays with captions. |
-| `tests/` | 215 tests, synthetic data only, no footage. `formations.py` is the shared synthetic play (a shotgun formation and a film of it); `conftest.py` runs Qt offscreen. Each `test_*.py` matches a module or a stage. |
+| `scripts/make_readme_media.py` | Builds the README's two GIFs from `data/clips/live-02.mp4` with the current drawing code. |
+| `tests/` | 218 tests, synthetic data only, no footage. `formations.py` is the shared synthetic play (a shotgun formation and a film of it); `conftest.py` runs Qt offscreen. Each `test_*.py` matches a module or a stage. |
 | `README.md` | The front page: what it does, what it looks like, quick start. |
 | `docs/USAGE.md` | Every command and flag, output files, training, how to know it is working. |
 | `docs/STATUS.md` | Where each capability stands, with its measured number, what is next, known limits. |
 | `docs/SHOWCASE.md` | What it achieves, with every number's source. |
 | `docs/PRIOR_ART.md` | What exists elsewhere and why the detector is the bottleneck. |
 | `docs/BRIEF.md` | The original scope. |
-| `docs/media/` | Pictures for the README: top-down renders, panel images, and one eight-second GIF of film beside the tracking (the only footage in the repository, committed on purpose). |
+| `docs/media/` | Pictures for the README: the top-down view with the panel, the pipeline diagram, and one eight-second GIF of film beside the tracking (the only footage in the repository, committed on purpose). |
 | `data/`, `models/`, `outputs/` | Film, public data, trained models and results. Never committed. |
 
 ## How a play goes through
