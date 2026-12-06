@@ -33,6 +33,7 @@ from .playinfo import PlayRecord, match_play, read_screen
 from .roles import assign_roles, describe_look, lined_up, update_roles
 from .schema import FrameResult, TrackedPlayer
 from .stats import PER_SIDE, LiveStats, PanelSection
+from .style import play_colors
 from .value import PassValueModel, ReceiverScore, play_value, receiver_features, what_changed
 
 LIVE_FOR = 4.5                # seconds after the snap that "best throw available" still means something
@@ -95,6 +96,7 @@ class Analysis:
     notes: list[str] = field(default_factory=list)
     named: set[tuple[str, int]] = field(default_factory=set)        # ("offense", 4): listed players the film has found, by number or look
     numbers: dict[int, int] = field(default_factory=dict)            # slot id -> jersey number, for the players the film has named
+    colors: dict = field(default_factory=dict)                        # "offense"/"defense" -> RGB: the teams' own colours once the play is read
 
 
 @dataclass
@@ -249,6 +251,7 @@ class AnalysisView:
                 play.rows.append(("Result", rec.outcome))
                 if rec.charted_look:
                     play.rows.append(("Charted", rec.charted_look))
+        offense.color, defense.color = a.colors.get("offense"), a.colors.get("defense")
         return [s for s in (offense, defense, play) if s.rows or s.roster]
 
     def rows(self, _result=None) -> list[tuple[str, str]]:
@@ -822,6 +825,8 @@ class PlayAnalyzer(AnalysisView):
             if new_shot or self._shot_t0 is None:
                 self._shot_t0 = result.t
         out = Analysis(record=self.record, anchor=self.anchor, snap_t=self.snap_t, look=self.look)
+        rec = self.record
+        out.colors = play_colors(rec.header.offense, rec.defense) if rec is not None and rec.header.offense and rec.defense else {}
         mapped = [p for p in result.players if p.field_yd is not None]
         if len(mapped) < 6:
             self._frames += 1
@@ -1066,6 +1071,7 @@ class AnalyzedTracker:
             self._grade()
         res.lines = self._field_lines(a)
         res.loose = list(a.loose)                    # only the ones the analysis could name: they are drawn with their names
+        res.colors = dict(a.colors)
         return res
 
     def _field_lines(self, a: Analysis) -> list:

@@ -76,7 +76,7 @@ def _section(p: QPainter, m: float, y: float, w: float, section: PanelSection) -
     x = m
     if section.side is not None or section.team is not None:
         p.setPen(Qt.PenStyle.NoPen)
-        p.setBrush(QColor(*style.side_rgb(section.side)) if section.side else _team_qcolor(section.team))
+        p.setBrush(QColor(*(section.color or style.side_rgb(section.side))) if section.side else _team_qcolor(section.team))
         p.drawEllipse(QPointF(m + 4, y - 3.5), 4, 4)
         x += 14
     _label(p, x, y, section.title)

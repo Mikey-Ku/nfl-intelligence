@@ -7,7 +7,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white" alt="Python 3.12">
   <img src="https://img.shields.io/badge/built%20on-Apple%20silicon-000000?logo=apple&logoColor=white" alt="Built on Apple silicon">
-  <img src="https://img.shields.io/badge/tests-215%20passing-2ea44f" alt="215 tests">
+  <img src="https://img.shields.io/badge/tests-218%20passing-2ea44f" alt="218 tests">
   <img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT">
 </p>
 
@@ -26,7 +26,7 @@ off the screen, and redraws the play from above as it happens, live at 17-18 fra
   <img src="docs/media/play.gif" width="820" alt="A pass play top-down with the live panel: the best throw, its expected yards, and the biggest swings">
 </p>
 
-Blue is the offense, orange the defense. A number on a dot is a jersey number the film read;
+Each side wears its team's colours. A number on a dot is a jersey number the film read;
 a name came from that number or the on-screen roster. The green line is the best throw right
 now, with its expected yards. The panel keeps a running **play value** (the expected yards of
 the best throw available), compares it with a typical play from the same spot, and lists the

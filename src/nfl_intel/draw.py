@@ -160,6 +160,7 @@ def paint_film(p, result: FrameResult, u: float, offense_team: int | None = None
     p.save()
     p.scale(scale, scale)
     u = u / scale
+    colors = getattr(result, "colors", None)
     for name, pts in result.lines:
         if len(pts) >= 2:
             rgb = style.LOS if name == "scrimmage" else style.TO_GAIN
@@ -182,11 +183,11 @@ def paint_film(p, result: FrameResult, u: float, offense_team: int | None = None
         taken.append(label)
         for m in pile:
             p.setPen(Qt.PenStyle.NoPen)
-            p.setBrush(qcolor(style.side_rgb(side_name(m, offense_team))))
+            p.setBrush(qcolor(style.side_rgb(side_name(m, offense_team), colors)))
             p.drawEllipse(QPointF(*m.foot_px), 3.5 * u, 3.5 * u)
     people = [m for m in list(result.players) + list(getattr(result, "loose", [])) if m.role != "OFF" and not m.pile]
     for m in people:                                     # rings under the feet first, so no ring covers a name
-        rgb = style.side_rgb(side_name(m, offense_team)) if (m.role or offense_team is not None) else style.UNKNOWN
+        rgb = style.side_rgb(side_name(m, offense_team), colors) if (m.role or offense_team is not None) else style.UNKNOWN
         x1, y1, x2, y2 = m.box
         rw = max(14 * u, (x2 - x1) * 0.62)
         rh = rw * 0.36
@@ -208,7 +209,7 @@ def paint_film(p, result: FrameResult, u: float, offense_team: int | None = None
             continue
         if m.role in ("OL", "DL") and SLOT_LABEL.match(text):
             continue
-        rgb = style.BEST if best is not None and m.label == best else style.side_rgb(side_name(m, offense_team))
+        rgb = style.BEST if best is not None and m.label == best else style.side_rgb(side_name(m, offense_team), colors)
         x1, y1, x2, y2 = m.box
         w, h = fm.horizontalAdvance(text) + 12 * u, 19 * u
         cx = (x1 + x2) / 2

@@ -177,6 +177,7 @@ def _draw_play(p: QPainter, view: FieldSlice, analysis, trails, trail: int) -> N
     numbers = getattr(analysis, "numbers", {}) or {}
     offense_team = anchor.offense_team if anchor is not None else None
     sides = {id(x): side_name(x, offense_team) for x in players}
+    colors = getattr(analysis, "colors", None)
 
     # piles: one soft area each, a head count, and no names
     piled = [x for x in players if x.pile]
@@ -207,7 +208,7 @@ def _draw_play(p: QPainter, view: FieldSlice, analysis, trails, trail: int) -> N
             hist = trails.setdefault(sid, [])
             hist.append(x.field_yd)
             del hist[:-trail]
-            rgb = style.side_rgb(sides[id(x)])
+            rgb = style.side_rgb(sides[id(x)], colors)
             n = len(hist)
             for i, (a, b) in enumerate(zip(hist, hist[1:])):
                 pen = QPen(qcolor(rgb, int(95 * ((i + 1) / n) ** 1.5)), 2.6 * k)
@@ -233,7 +234,7 @@ def _draw_play(p: QPainter, view: FieldSlice, analysis, trails, trail: int) -> N
     sized = []
     for x in players:
         c = view.Pf(x.field_yd)
-        rgb = style.side_rgb(sides[id(x)])
+        rgb = style.side_rgb(sides[id(x)], colors)
         if x.pile:
             p.setPen(Qt.PenStyle.NoPen)
             p.setBrush(qcolor(rgb, 150))
@@ -245,7 +246,7 @@ def _draw_play(p: QPainter, view: FieldSlice, analysis, trails, trail: int) -> N
         sized.append((x, c, r, number))
         taken.append(QRectF(c.x() - r, c.y() - r, 2 * r, 2 * r))
     for x, c, r, number in sized:
-        rgb = style.side_rgb(sides[id(x)])
+        rgb = style.side_rgb(sides[id(x)], colors)
         if x is target:
             p.setPen(Qt.PenStyle.NoPen)
             p.setBrush(qcolor(style.BEST, 55))

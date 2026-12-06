@@ -48,6 +48,7 @@ class FrameResult:
     anchored: bool = False                 # yards are on the real field, offense moving +x (else relative to the mapping)
     lines: list = field(default_factory=list)   # (name, [(x, y), ...] in source pixels): "scrimmage", "to gain"
     loose: list = field(default_factory=list)   # people detected on the field this frame that the image tracker hasn't confirmed (track_id -1)
+    colors: dict = field(default_factory=dict)  # "offense"/"defense" -> RGB the side is drawn in, once the play's teams are known
 
 
 def _fmt(v: float | None) -> str:
