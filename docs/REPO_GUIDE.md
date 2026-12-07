@@ -121,6 +121,7 @@ those rows, so anything built on the Big Data Bowl layout can read it.
 | `docs/USAGE.md` | Every command and flag, output files, training, how to know it is working. |
 | `docs/STATUS.md` | Where each capability stands, with its measured number, what is next, known limits. |
 | `docs/SHOWCASE.md` | What it achieves, with every number's source. |
+| `docs/WRITEUP.md` | The two-page technical summary: the pipeline, the results against hand labels, charting and NGS, what was learned. |
 | `docs/PRIOR_ART.md` | What exists elsewhere and why the detector is the bottleneck. |
 | `docs/BRIEF.md` | The original scope. |
 | `docs/media/` | Pictures for the README: the top-down view with the panel, the pipeline diagram, and one eight-second GIF of film beside the tracking (the only footage in the repository, committed on purpose). |

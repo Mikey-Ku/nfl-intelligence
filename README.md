@@ -94,7 +94,8 @@ to the film not seeing the ball (below). A small sample, 17 player-games.
 - **The throw.** Without tracking the ball, the moment of the throw is estimated: it ranks quarterbacks by how long they hold the ball but keeps only half the gap between them, and the throw grade is rough.
 - **One source.** It reads NFL Pro's sideline view; the end-zone angle and TV broadcasts aren't mapped.
 
-[docs/STATUS.md](docs/STATUS.md) has every number and how to check it.
+[docs/STATUS.md](docs/STATUS.md) has every number and how to check it;
+[docs/WRITEUP.md](docs/WRITEUP.md) is the two-page technical summary.
 
 ## Quick start
 

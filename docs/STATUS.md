@@ -380,7 +380,11 @@ tracker. The throw grade stays rough for that reason.
 - **The throw grade** cannot get better than the throw moment, and without tracking the ball
   that is within 0.6 s only 69% of the time. The moment also keeps only half of how much
   longer one quarterback holds the ball than another (`nfl ngs-check`), so a time to throw
-  from film orders quarterbacks and understates the gap between them.
+  from film orders quarterbacks and understates the gap between them. The quarterback's own
+  motion can't be tested as a fix on the Big Data Bowl set: its passer's track ends at the
+  throw, and his set (feet back under 1.5 yd/s after the drop) comes before the release on
+  only 44% of 14,105 passes, 0.5 s before it at the median. That needs tracking that runs
+  past the throw, such as the Kaggle Helmet Assignment set.
 - **Officials** are recognised by sight only with the fine-tuned detector; the stock one
   keeps them out of the eleven by count and position.
 - **Values above 20 expected yards** on 4 of 22 passes are plausible but unverified.
