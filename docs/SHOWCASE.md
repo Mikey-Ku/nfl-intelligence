@@ -88,13 +88,26 @@ plays of 14 frames each, four from Panthers at Browns and one from the unseen ni
 Five plays are a small sample. Position held on every one, the unseen game included.
 Identity holds between the teams and not among teammates in a pile.
 
-**The models** (held-out weeks 15-18 of the 2023 season, `nfl value-train`):
+**The models** (Big Data Bowl tracking, trained on 2023 weeks 1-14 and tested on weeks 15-18;
+`nfl value-train`, `nfl coverage-train`; every number with its baseline and sample in
+[results/models.json](results/models.json), written by `scripts/model_results.py`):
 
-| | |
-|---|---|
-| Catch model AUC | 0.76, calibrated within 3 points |
-| Yards gained when the quarterback threw to the model's option 1 / 2 / 3+ | 12.0 / 9.4 / 5.8 |
-| Coverage: man vs zone right at the snap / after 2 s | 70% / 77% (always "zone": 57%) |
+| Model | Measure | Result | Baseline | Held-out plays |
+|---|---|---|---|---|
+| catch | AUC | 0.758 | 0.5, a coin flip | 3,246 |
+| catch | log loss | 0.53 | 0.621, always the average catch rate, 68.7% | 3,246 |
+| catch | Brier score | 0.176 | 0.215, always the average catch rate | 3,246 |
+| yards on a catch | mean absolute error, yd | 4.17 | 6.83, always the median gain | 2,231 |
+| man or zone | accuracy, at the snap | 69.5% | 57.2%, always zone | 3,195 |
+| coverage shell | accuracy, at the snap | 44.6% | 36.4%, always the most common shell | 3,195 |
+| man or zone | accuracy, 2 s after the snap | 76.8% | 58.3%, always zone | 2,652 |
+| coverage shell | accuracy, 2 s after the snap | 59.1% | 35.7%, always the most common shell | 2,652 |
+| catch | calibration, worst of five bins | off by 3.1 points | 0, perfect | 3,246 |
+
+The always-zone baseline moves with the moment: 57.2% at the snap, 58.3% at 2 s, because
+only the 2,652 plays still going at 2 s count there. Yards gained when the quarterback threw
+to the model's option 1 / 2 / 3+ were 12.0 / 9.4 / 5.8 in the September write-up; no saved
+result reproduces that yet.
 
 **Role assignment** (`nfl roles-check`, 2,572 Big Data Bowl pass plays with no linemen in
 the data and 0.4 yd of noise, a hard version of film): quarterback picked out 71% from the
