@@ -1,4 +1,6 @@
-"""Fetch the public nflverse files the analysis reads: play-by-play, FTN charting, participation.
+"""Fetch the public nflverse files the analysis reads: play-by-play, FTN charting, participation,
+and the league's published per-player tracking stats (one file each for all seasons, for
+`nfl stats-check`).
 
 They are release assets of github.com/nflverse/nflverse-data, rebuilt during the season as
 games finish, so a play from last night needs a fresh copy. Nothing here needs an account.
@@ -15,7 +17,13 @@ FILES = {
     "play-by-play": "pbp/play_by_play_{season}.parquet",
     "charting": "ftn_charting/ftn_charting_{season}.parquet",
     "participation": "pbp_participation/pbp_participation_{season}.parquet",
+    "passing-stats": "nextgen_stats/ngs_passing.parquet",
+    "receiving-stats": "nextgen_stats/ngs_receiving.parquet",
+    "rushing-stats": "nextgen_stats/ngs_rushing.parquet",
 }
+# Saved under a plain name; the rest keep the release asset's own name.
+SAVE_AS = {"passing-stats": "passing_stats.parquet", "receiving-stats": "receiving_stats.parquet",
+           "rushing-stats": "rushing_stats.parquet"}
 
 
 def fetch(url: str, path: Path, timeout: float = 60.0) -> int | None:
@@ -39,7 +47,7 @@ def refresh(season: int, root: str | Path = "data/nflverse", kinds=tuple(FILES))
     out = {}
     for kind in kinds:
         rel = FILES[kind].format(season=season)
-        out[kind] = fetch(f"{BASE}/{rel}", Path(root) / rel.split("/")[-1])
+        out[kind] = fetch(f"{BASE}/{rel}", Path(root) / SAVE_AS.get(kind, rel.split("/")[-1]))
     return out
 
 

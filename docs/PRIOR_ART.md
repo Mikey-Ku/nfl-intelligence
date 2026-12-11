@@ -6,7 +6,7 @@ _Researched 2026-09-25 from public READMEs, code and write-ups. Nothing was down
 
 Nobody has published a working, evaluated All-22 → top-down pipeline. The closest things are
 (a) the 2021 Kaggle **Helmet Assignment** solutions, which mapped sideline/endzone helmets to
-real NGS positions and are the best evidence for what works on NFL film, (b) **bgyss/football-tracking**,
+the league's real tracking positions and are the best evidence for what works on NFL film, (b) **bgyss/football-tracking**,
 an active (Sept 2026) offline All-22 tracker with a real test suite but no ground truth yet, and
 (c) the soccer stack (**roboflow/sports**, **SoccerNet GSR**), which is where the mature tooling lives.
 
@@ -20,9 +20,9 @@ and a labeled benchmark to measure against.
 
 ### Kaggle NFL Helmet Assignment (2021)
 
-Task: label every helmet box in paired sideline+endzone clips with the NGS player ID. Every top-5
+Task: label every helmet box in paired sideline+endzone clips with the league's tracking player ID. Every top-5
 solution used the same skeleton: **YOLOv5 helmet detector → tracker → 2-D point-set registration
-(ICP / homography) against NGS → Hungarian assignment → per-track label voting.**
+(ICP / homography) against the tracking → Hungarian assignment → per-track label voting.**
 
 | Place | What mattered |
 |---|---|
@@ -37,7 +37,7 @@ precision 0.983 → 0.994); K-NKSM (`findHomography(LMEDS)` warm-started from th
 
 ### Impact Detection (2021) and Player Contact Detection (2023)
 
-Both fused sideline + endzone: the 2023 winner rasterised NGS as a bird's-eye image and stacked it
+Both fused sideline + endzone: the 2023 winner rasterised the tracking as a bird's-eye image and stacked it
 as a third input, swapped views as augmentation, and used a black image when a view was missing;
 2nd place concatenated endzone and sideline crops side by side. Frame-level video models (TSM,
 irCSN, X-CLIP) on helmet-centred crops. Relevant later for the value model, not for tracking.
@@ -49,8 +49,8 @@ irCSN, X-CLIP) on helmet-centred crops. Relevant later for the value model, not 
 | [bgyss/football-tracking](https://github.com/bgyss/football-tracking) | Offline All-22 tracking: RF-DETR, BoT-SORT/ByteTrack, optional SAM2 masks, calibration from reviewed landmark JSON with timeline keyframes and withheld validation points, cross-shot identity joining | `uv run python -m football_tracking run --input v.mp4 --detector rfdetr --tracker botsort --calibration landmarks.json`; 24 pytest files; outputs `trajectories.csv`, `annotated.mp4` with trails, `field-view.png`; gates: IDF1 ≥ 0.90, ≤ 1 switch/shot, median error 1.5 yd | Active Sept 2026, no license, no ground truth yet |
 | [Aust1n-moon/coverage-predictor](https://github.com/Aust1n-moon/coverage-predictor) | YOLO11m helmets (on-field vs sideline) + ByteTrack + stitching; **auto homography from Hough yard lines + hash-mark bands** anchored by `--yard-line 40 --side left`; k-means teams; MLP coverage classifier trained on Big Data Bowl 2023 | `python run.py clip.mp4 --yard-line 40 --side left`; Gradio app; no tests | 9 commits, Sept 2026, no license |
 | [JShaikh8/formation-zero](https://github.com/JShaikh8/formation-zero) | All-22 → tracking tables via roboflow/sports (`ViewTransformer`, SigLIP+UMAP+KMeans teams) → DuckDB → text-to-SQL chat; anchors registration to yard lines from play-by-play | No tests or visuals documented | 47 commits |
-| ruidazeng/the-playmakers | YOLOv8 with 8 position classes, 503 images, mAP50 0.759 | — | MIT |
-| trevorfiez/Football-Player-Tracking-Dataset | 2014 coaches-film boxes + tracks, 9 games | — | Videos came via a dead tool |
+| ruidazeng/the-playmakers | YOLOv8 with 8 position classes, 503 images, mAP50 0.759 | none | MIT |
+| trevorfiez/Football-Player-Tracking-Dataset | 2014 coaches-film boxes + tracks, 9 games | none | Videos came via a dead tool |
 
 Not found: any public repo that fuses sideline + endzone into one evaluated top-down track set; any
 public YOLO weights trained on All-22.
@@ -67,16 +67,16 @@ public YOLO weights trained on All-22.
 
 | Dataset | Size | Labels | License / access |
 |---|---|---|---|
-| Kaggle NFL Helmet Assignment (2021) | 120 videos (60 plays × sideline+endzone, ~10 s, 59.94 fps) + 9,947 helmet stills | Per-frame helmet boxes with player IDs; **NGS 10 Hz x/y in yards with `est_frame` → video frame** | Kaggle login + accept rules; non-commercial, no redistribution |
-| Kaggle Impact Detection (2020) | Same 120 videos and stills | Helmet boxes, impact labels, NGS | Same |
-| Kaggle Player Contact Detection (2023) | Sideline+endzone videos | `train_baseline_helmets.csv` with player labels; NGS at 10 Hz | Same |
+| Kaggle NFL Helmet Assignment (2021) | 120 videos (60 plays × sideline+endzone, ~10 s, 59.94 fps) + 9,947 helmet stills | Per-frame helmet boxes with player IDs; **league tracking, 10 Hz x/y in yards with `est_frame` → video frame** | Kaggle login + accept rules; non-commercial, no redistribution |
+| Kaggle Impact Detection (2020) | Same 120 videos and stills | Helmet boxes, impact labels, league tracking | Same |
+| Kaggle Player Contact Detection (2023) | Sideline+endzone videos | `train_baseline_helmets.csv` with player labels; league tracking at 10 Hz | Same |
 | AFMOT (arXiv 2511.09455) | 20 hand-held videos, 11.4k frames, 189k boxes, 505 tracks | Player + referee boxes with track IDs | CC BY-NC-SA 4.0, gated on Hugging Face |
 | Roboflow: FH Technikum Wien "American Football Player Detection" | 171 images | 9 classes incl. players, ball, referee | CC BY 4.0 |
 | Roboflow: bronkscottema "Football Players" | 755–1,950 images | american-football-players, center, db, lb, qb, skill | Listed public domain |
 | Roboflow: NFL-competition / HF keremberke | 9,947 images | 5 helmet classes | Kaggle images re-uploaded; treat as Kaggle-licensed |
 
 **Benchmark**: the Kaggle Helmet Assignment set is the only public "NFL video + true positions for
-the same plays". Caveat: NGS positions are the shoulder-pad sensor, not the feet, so expect a
+the same plays". Caveat: the tracking positions are the shoulder-pad sensor, not the feet, so expect a
 ~0.3–0.5 yd systematic offset. Using it needs Michael to accept the competition rules on Kaggle.
 
 **Labeling tool**: **X-AnyLabeling** (`pip install "x-anylabeling-cvhub[cpu]"`, native macOS,
@@ -85,8 +85,8 @@ Workflow: pre-label full-body boxes → correct boxes and IDs on keyframes → t
 the foot point, so detection ground truth comes for free. CVAT has the best keyframe interpolation
 but its official images are amd64-only; Label Studio can't do points in video; LabelImg is archived.
 
-**Metrics**: image plane — mAP50 for the detector, HOTA/IDF1/MOTA/IDSW via TrackEval or
-`motmetrics`. Field plane — mean/median/RMSE yards, % within 1/2/3 yd, and a GS-HOTA-style HOTA
+**Metrics**: image plane: mAP50 for the detector, HOTA/IDF1/MOTA/IDSW via TrackEval or
+`motmetrics`. Field plane: mean/median/RMSE yards, % within 1/2/3 yd, and a GS-HOTA-style HOTA
 with τ ≈ 3 yd. Count ID swaps per play separately: they dominate positional error late in plays.
 `nfl eval` already reports position error, recall, precision, ID switches and MOTA.
 

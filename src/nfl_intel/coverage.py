@@ -1,6 +1,6 @@
 """Coverage recognition: man or zone, and which shell, from how the defenders line up and move.
 
-Trained on Big Data Bowl tracking with the coverage charted per play by NFL Next Gen Stats
+Trained on Big Data Bowl tracking with the coverage charted per play by the league
 (published in nflverse participation data). Features use only positions: where the coverage
 defenders stand at the snap relative to the line of scrimmage, where they are a moment later,
 and how closely each one shadows the receiver nearest to him (the tell for man coverage).
