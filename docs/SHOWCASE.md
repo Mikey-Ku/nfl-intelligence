@@ -5,8 +5,8 @@ it into the kind of live analysis the league shows from its sensor data: every p
 top-down field in real yards, who is who, the formation, the coverage read, and a running
 "play value" with a plus/minus for the pass the quarterback could throw right now.
 
-Built solo, 2026-09-25 to 2026-10-09, about 8,400 lines of Python, 134 tests. Private
-repository `Mikey-Ku/nfl-intelligence`.
+Built solo from 2026-09-25; as of 2026-12-11 about 11,900 lines of Python and 218 tests.
+Public repository `Mikey-Ku/nfl-intelligence` (MIT).
 
 ## The one-minute version
 
