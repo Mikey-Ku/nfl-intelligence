@@ -1,5 +1,5 @@
-"""Film against Next Gen Stats: the numbers NGS publishes per player per game, measured on our
-tracking and set beside NGS's own.
+"""Film against the league's published tracking stats: the numbers the league publishes per
+player per game, measured on our tracking and set beside the published ones.
 
     cushion        a targeted receiver's nearest defender at the snap, in yards
     separation     the same when the ball arrives (the catch or the incompletion)
@@ -8,12 +8,12 @@ tracking and set beside NGS's own.
                    (decision.py), leaning on typical hold times: an estimate, not a measurement
     time to LOS    the snap to the ball carrier crossing the line of scrimmage
 
-Two checks, both run by `nfl ngs-check`:
+Two checks, both run by `nfl stats-check`:
 
     definitions    the same arithmetic on Big Data Bowl 2023 tracking (the league's own chip
-                   positions) against NGS's 2023 weekly numbers. If our cushion is not their
+                   positions) against the published 2023 weekly numbers. If our cushion is not their
                    cushion on their data, a gap on film says nothing about the film.
-    film           each player's average over his plays on film against NGS's for the whole
+    film           each player's average over his plays on film against the published one for the whole
                    game. An average of a few plays strays from the whole game's even with
                    perfect tracking; how far, for each number of plays, is measured on the
                    same BDB set (`bands`), and each gap is read against that.
@@ -33,7 +33,7 @@ from .decision import tracks, where
 from .gametable import _is_formation_label
 from .schema import read_csv
 
-# metric -> (NGS file, NGS column, whose stat it is in the play-by-play)
+# metric -> (published file, its column, whose stat it is in the play-by-play)
 METRICS = {
     "cushion": ("receiving", "avg_cushion", "receiver"),
     "separation": ("receiving", "avg_separation", "receiver"),
@@ -44,7 +44,7 @@ UNITS = {"cushion": "yd", "separation": "yd", "time_to_throw": "s", "time_to_los
 DEFENSE = ("DEF",)       # coverage players: the BDB set (and so the definition check) has no linemen
 SEEN = 0.4                 # s: a player is somewhere at a moment if he was seen this close to it
 BACKFIELD = 3.0            # yd behind the line at the snap that makes a back
-INPUT_PAST_THROW = 0.2     # s: BDB input frames run this much past NGS's time to throw (median over 14,059 passes)
+INPUT_PAST_THROW = 0.2     # s: BDB input frames run this much past the published time to throw (median over 14,059 passes)
 COVERED = 0.7              # the BDB set must hold this share of a player's targets that week to judge a weekly average
 BAND = 0.8                 # the share of k-play averages that land within a band of the whole game's
 
@@ -228,25 +228,25 @@ def throw_estimate(root: str | Path = "data/bdb/2026-prediction", weeks=(1, 2, 3
             "slope": float(np.polyfit(games["truth"], games["estimate"], 1)[0])}
 
 
-def _ngs(kind: str, root: str | Path) -> pl.DataFrame:
-    return pl.read_parquet(Path(root) / f"ngs_{kind}.parquet").filter(pl.col("week") > 0)
+def _published(kind: str, root: str | Path) -> pl.DataFrame:
+    return pl.read_parquet(Path(root) / f"{kind}_stats.parquet").filter(pl.col("week") > 0)
 
 
 def definitions(bdb: pl.DataFrame, nflverse: str | Path = "data/nflverse") -> list[dict]:
-    """Our arithmetic on BDB tracking against NGS's published 2023 weekly numbers, per player-week
+    """Our arithmetic on BDB tracking against the league's published 2023 weekly numbers, per player-week
     where the BDB set holds most of his attempts or targets."""
     out = []
     for metric in ("cushion", "separation", "time_to_throw"):
         kind, col, role = METRICS[metric]
         count = "targets" if kind == "receiving" else "attempts"
-        ngs = _ngs(kind, nflverse).filter(pl.col("season") == 2023).select(
-            pl.col("player_display_name").alias(role), "week", count, pl.col(col).alias("ngs"))
+        pub = _published(kind, nflverse).filter(pl.col("season") == 2023).select(
+            pl.col("player_display_name").alias(role), "week", count, pl.col(col).alias("published"))
         ours = bdb.drop_nulls([role, metric]).group_by(role, "week").agg(pl.len().alias("n"), pl.col(metric).mean().alias("ours"))
-        j = ours.join(ngs, on=[role, "week"]).filter(pl.col("n") >= COVERED * pl.col(count)).drop_nulls(["ours", "ngs"])
+        j = ours.join(pub, on=[role, "week"]).filter(pl.col("n") >= COVERED * pl.col(count)).drop_nulls(["ours", "published"])
         if j.height < 3:
             continue
-        e = j["ours"] - j["ngs"]
-        out.append({"metric": metric, "player_weeks": j.height, "r": float(np.corrcoef(j["ours"], j["ngs"])[0, 1]),
+        e = j["ours"] - j["published"]
+        out.append({"metric": metric, "player_weeks": j.height, "r": float(np.corrcoef(j["ours"], j["published"])[0, 1]),
                     "bias": float(e.mean()), "mae": float(e.abs().mean())})
     return out
 
@@ -280,10 +280,10 @@ def band_for(band: dict, metric: str, plays: int) -> float | None:
     return by_k.get(min(plays, max(by_k))) if by_k else None
 
 
-# ---------------------------------------------------------------- film against NGS
+# ---------------------------------------------------------------- film against the published numbers
 
 def compare(rows: list[dict], nflverse: str | Path = "data/nflverse", band: dict | None = None) -> pl.DataFrame:
-    """Each player-game on film beside NGS's number for that game."""
+    """Each player-game on film beside the published number for that game."""
     if not rows:
         return pl.DataFrame()
     film = (pl.DataFrame(rows).group_by("season", "week", "game_id", "team", "player", "metric")
@@ -294,10 +294,11 @@ def compare(rows: list[dict], nflverse: str | Path = "data/nflverse", band: dict
         if f.is_empty():
             continue
         count = {"receiving": "targets", "passing": "attempts", "rushing": "rush_attempts"}[kind]
-        ngs = _ngs(kind, nflverse).select("season", "week", pl.col("team_abbr").alias("team"),
-                                          pl.col("player_short_name").alias("player"), pl.col(count).alias("ngs_plays"), pl.col(col).alias("ngs"))
-        out.append(f.join(ngs, on=["season", "week", "team", "player"], how="left"))
-    table = pl.concat(out).with_columns(gap=pl.col("film") - pl.col("ngs"))
+        pub = _published(kind, nflverse).select("season", "week", pl.col("team_abbr").alias("team"),
+                                               pl.col("player_short_name").alias("player"), pl.col(count).alias("published_plays"),
+                                               pl.col(col).alias("published"))
+        out.append(f.join(pub, on=["season", "week", "team", "player"], how="left"))
+    table = pl.concat(out).with_columns(gap=pl.col("film") - pl.col("published"))
     if band:
         table = table.with_columns(band=pl.struct("metric", "plays").map_elements(
             lambda s: band_for(band, s["metric"], s["plays"]), return_dtype=pl.Float64))
@@ -312,10 +313,10 @@ def report(csvs, nflverse: str | Path = "data/nflverse", bdb_root: str | Path | 
     band = None
     if bdb_root is not None and Path(bdb_root).exists():
         bdb = bdb_plays(bdb_root)
-        print(f"Our arithmetic on the league's own tracking (Big Data Bowl 2023, {bdb.height:,} passes) against NGS's 2023 weekly numbers:")
+        print(f"Our arithmetic on the league's own tracking (Big Data Bowl 2023, {bdb.height:,} passes) against the league's published 2023 weekly numbers:")
         for d in definitions(bdb, nflverse):
             u = UNITS[d["metric"]]
-            print(f"  {d['metric']:14s} {d['player_weeks']:5d} player-weeks   r {d['r']:.2f}   ours - NGS {d['bias']:+.2f} {u}   typical gap {d['mae']:.2f} {u}")
+            print(f"  {d['metric']:14s} {d['player_weeks']:5d} player-weeks   r {d['r']:.2f}   ours - published {d['bias']:+.2f} {u}   typical gap {d['mae']:.2f} {u}")
         band = bands(bdb)
         est = throw_estimate(bdb_root, nflverse=nflverse)
         print(f"  the film's throw timing on {est['plays']:,} of those passes (0.4 yd of noise added): within 0.3 s on {est['within_0.3']:.0%}, "
@@ -325,22 +326,22 @@ def report(csvs, nflverse: str | Path = "data/nflverse", bdb_root: str | Path | 
     if table.is_empty():
         print("nothing on film to compare")
         return table
-    print(f"\nFilm against NGS, per player per game ({len(rows)} measurements on {len({(r['game_id'], r['play_id']) for r in rows})} plays):")
+    print(f"\nFilm against the published numbers, per player per game ({len(rows)} measurements on {len({(r['game_id'], r['play_id']) for r in rows})} plays):")
     with pl.Config(tbl_rows=100, tbl_cols=12, tbl_width_chars=160, float_precision=2, tbl_hide_dataframe_shape=True,
                    tbl_hide_column_data_types=True):
-        print(table.drop("season", "game_id").filter(pl.col("ngs").is_not_null()))
+        print(table.drop("season", "game_id").filter(pl.col("published").is_not_null()))
     for metric in METRICS:
-        m = table.filter((pl.col("metric") == metric) & pl.col("ngs").is_not_null())
+        m = table.filter((pl.col("metric") == metric) & pl.col("published").is_not_null())
         if m.is_empty():
             continue
-        line = f"  {metric:14s} {m.height:2d} player-games, {int(m['plays'].sum()):3d} plays   film - NGS {m['gap'].mean():+.2f} {UNITS[metric]} on average"
+        line = f"  {metric:14s} {m.height:2d} player-games, {int(m['plays'].sum()):3d} plays   film - published {m['gap'].mean():+.2f} {UNITS[metric]} on average"
         if "within" in m.columns and m["band"].is_not_null().any():
             judged = m.filter(pl.col("band").is_not_null())
             line += f"   {int(judged['within'].sum())} of {judged.height} within the band a perfect tracker's {BAND:.0%} would be"
         print(line)
-    missing = table.filter(pl.col("ngs").is_null())
+    missing = table.filter(pl.col("published").is_null())
     if not missing.is_empty():
-        print(f"  ({missing.height} player-games on film have no NGS row: NGS lists a player only past a minimum of plays)")
+        print(f"  ({missing.height} player-games on film have no published row: the league lists a player only past a minimum of plays)")
     if out:
         Path(out).parent.mkdir(parents=True, exist_ok=True)
         table.write_csv(out)
@@ -349,7 +350,7 @@ def report(csvs, nflverse: str | Path = "data/nflverse", bdb_root: str | Path | 
 
 
 def main(argv=None) -> None:
-    ap = argparse.ArgumentParser(description="Film against Next Gen Stats: cushion, separation, time to throw, time to the line.")
+    ap = argparse.ArgumentParser(description="Film against the league's published tracking stats: cushion, separation, time to throw, time to the line.")
     ap.add_argument("csvs", nargs="+", help="tracking CSVs from `nfl run`; each .plays.json sits beside its CSV")
     ap.add_argument("--nflverse", default="data/nflverse")
     ap.add_argument("--bdb", default="data/bdb/2026-prediction", help="Big Data Bowl set for the definition check and the bands")

@@ -13,7 +13,7 @@
   nfl value-train                    train the pass value models on Big Data Bowl throws
   nfl coverage-train                 train man/zone and coverage-shell recognition
   nfl value-demo --week 16           replay real plays top-down with the live plus/minus
-  nfl ngs-check outputs/run/*.csv    film against Next Gen Stats: cushion, separation, time to throw
+  nfl stats-check outputs/run/*.csv  film against the league's published tracking stats: cushion, separation, time to throw
 """
 
 from __future__ import annotations
@@ -611,8 +611,8 @@ def cmd_plays_check(args) -> None:
     report(args.logs)
 
 
-def cmd_ngs_check(args) -> None:
-    from .ngs_check import report
+def cmd_stats_check(args) -> None:
+    from .stats_check import report
 
     report(args.csvs, args.nflverse, None if args.no_bdb else args.bdb, args.out)
 
@@ -794,13 +794,13 @@ def build_parser() -> argparse.ArgumentParser:
     pc.add_argument("logs", nargs="+", help="<clip>.plays.json files from `nfl run`")
     pc.set_defaults(func=cmd_plays_check)
 
-    ng = sub.add_parser("ngs-check", help="film against Next Gen Stats: cushion, separation, time to throw, time to the line")
+    ng = sub.add_parser("stats-check", help="film against the league's published tracking stats: cushion, separation, time to throw, time to the line")
     ng.add_argument("csvs", nargs="+", help="tracking CSVs; each .plays.json sits beside its CSV")
-    ng.add_argument("--nflverse", default="data/nflverse", help="play-by-play and NGS files (`nfl data`)")
+    ng.add_argument("--nflverse", default="data/nflverse", help="play-by-play and published stats files (`nfl data`)")
     ng.add_argument("--bdb", default="data/bdb/2026-prediction", help="Big Data Bowl set: the definition check and the bands")
-    ng.add_argument("--no-bdb", action="store_true", help="film against NGS only")
+    ng.add_argument("--no-bdb", action="store_true", help="film against the published numbers only")
     ng.add_argument("--out", help="the per player-game table as CSV")
-    ng.set_defaults(func=cmd_ngs_check)
+    ng.set_defaults(func=cmd_stats_check)
 
     tu = sub.add_parser("truth", help="click where each player stands on sampled frames of a run: hand-labelled truth for `nfl eval`")
     tu.add_argument("video")

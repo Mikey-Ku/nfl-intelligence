@@ -7,7 +7,7 @@
 **Slug:** `nfl-intelligence`
 
 ## The problem
-The NFL's tracking data (Next Gen Stats) comes from RFID chips in shoulder pads, and none of it is public for the current season. The only way to get player positions for this year's plays is to pull them out of the film. I want to learn computer vision end to end (detection, tracking, camera calibration) by building that pipeline, then use its output to study formations, spacing, and how plays develop.
+The NFL's player tracking data comes from RFID chips in shoulder pads, and none of it is public for the current season. The only way to get player positions for this year's plays is to pull them out of the film. I want to learn computer vision end to end (detection, tracking, camera calibration) by building that pipeline, then use its output to study formations, spacing, and how plays develop.
 
 ## Who it's for
 Just me. A personal learning project; nothing is redistributed.
@@ -45,7 +45,7 @@ Just me. A personal learning project; nothing is redistributed.
 - Run and pass plays only.
 
 ## Inspirations / prior art
-- **NFL Next Gen Stats (AWS):** the tracking comes from RFID sensors, not video. This project gets the same kind of data from film alone.
+- **The league's own tracking (AWS):** the tracking comes from RFID sensors, not video. This project gets the same kind of data from film alone.
 - **NFL Big Data Bowl:** the tracking-data schema to mirror. It can't serve as the answer key because its plays are from earlier seasons.
 - **Roboflow `sports` (soccer):** detection, team clustering by jersey color, and pitch-keypoint homography on broadcast video. This project needs American-football markings (yard lines, numbers, hash marks) and All-22 angles.
 - **SoccerNet Game State Reconstruction:** the academic benchmark for turning video into a top-down minimap, and a source of evaluation ideas.
@@ -55,11 +55,11 @@ Just me. A personal learning project; nothing is redistributed.
 - Clip specs: resolution, frame rate, format, and how many clips per week.
 - How far out of sync the two angles get, and whether aligning them on the snap is enough.
 - Labeling budget: how many plays and keyframes to hand-label (research says 300–600 frames from 20+ plays; tool: X-AnyLabeling, see `docs/PRIOR_ART.md`).
-- Whether to accept the Kaggle NFL Helmet Assignment rules to use its 2021 sideline/endzone clips + NGS positions as a yards answer key alongside our own hand labels.
+- Whether to accept the Kaggle NFL Helmet Assignment rules to use its 2021 sideline/endzone clips + the league's tracking positions as a yards answer key alongside our own hand labels.
 - Whether the end-zone angle's depth compression makes downfield positions too inaccurate.
 - Formation vocabulary: which labels to use (shotgun/pistol/under center, personnel groupings, trips/bunch/empty).
 - Whether to allow a paid cloud GPU for fine-tuning, or keep everything local.
 - Repo and folder spelling: the folder is `NFL-Intellegence`; the slug above uses `nfl-intelligence`.
 
 ## Notes
-Started as a broader idea: learn football strategy (formations, spacing, audibles, whether players make the right decisions) and show live, within-play probability swings like the Next Gen Stats broadcast graphics. We looked at building the reasoning model first on Big Data Bowl tracking data, but chose vision first because the vision tech is what I most want to learn. Audibles aren't directly observable on film, so they became "reaction to pre-snap movement" (v2). Everything in the out-of-scope list builds on the tracking output from this MVP.
+Started as a broader idea: learn football strategy (formations, spacing, audibles, whether players make the right decisions) and show live, within-play probability swings like the league's broadcast tracking graphics. We looked at building the reasoning model first on Big Data Bowl tracking data, but chose vision first because the vision tech is what I most want to learn. Audibles aren't directly observable on film, so they became "reaction to pre-snap movement" (v2). Everything in the out-of-scope list builds on the tracking output from this MVP.

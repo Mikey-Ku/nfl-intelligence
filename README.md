@@ -78,10 +78,12 @@ never seen in training.
 | Players named by number, a play | 5.7 | 0.7 |
 | Tracked against hand-clicked positions | 0.78 to 1.02 yd | 0.84 yd |
 
-**Against Next Gen Stats.** `nfl ngs-check` measures the numbers NGS publishes on the film
-and sets them beside NGS's for the same players in the same games. First the definitions: on
-the league's own 2023 tracking, our separation matches NGS's (r 0.87, 0.1 yd apart) and so
-does time to throw (r 0.88). Then the film: separation shows no lean against NGS (-0.13 yd
+**Against the league's published stats.** The league publishes a few tracking stats per
+player per game. `nfl stats-check` measures them on the film and sets them beside the
+published ones for the same players in the same games. First the definitions: on the
+league's own 2023 tracking, our separation matches the published one (r 0.87, 0.1 yd apart)
+and so does time to throw (r 0.88). Then the film: separation shows no lean against the
+published numbers (-0.13 yd
 on average over five receivers), with three of the five as close as perfect tracking on the
 same few plays would usually be; time to the line is 0.15 to 0.5 s off for three runners.
 Time to throw is right in one game and a second short in the other, which the check traces

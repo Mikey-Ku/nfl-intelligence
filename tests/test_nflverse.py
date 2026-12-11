@@ -23,8 +23,8 @@ def test_refresh_writes_what_is_published_and_skips_what_is_not(tmp_path, monkey
 
     monkeypatch.setattr(nflverse.urllib.request, "urlopen", fake)
     got = nflverse.refresh(2026, tmp_path)
-    assert got == {"play-by-play": 13, "charting": 13, "participation": None, "ngs-passing": 13, "ngs-receiving": 13, "ngs-rushing": 13}
-    assert (tmp_path / "ngs_receiving.parquet").exists()
+    assert got == {"play-by-play": 13, "charting": 13, "participation": None, "passing-stats": 13, "receiving-stats": 13, "rushing-stats": 13}
+    assert (tmp_path / "receiving_stats.parquet").exists()
     assert (tmp_path / "play_by_play_2026.parquet").read_bytes() == b"parquet bytes"
     assert not (tmp_path / "pbp_participation_2026.parquet").exists()
     assert not list(tmp_path.glob("*.part"))

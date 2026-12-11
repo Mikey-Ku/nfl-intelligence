@@ -1,11 +1,11 @@
-"""Film against Next Gen Stats: the stats measured on a run, and set beside NGS's numbers."""
+"""Film against the league's published tracking stats: the stats measured on a run, and set beside the published numbers."""
 
 import json
 
 import numpy as np
 import polars as pl
 
-from nfl_intel.ngs_check import band_for, bands, carrier, compare, film_rows, nearest, time_to_los
+from nfl_intel.stats_check import band_for, bands, carrier, compare, film_rows, nearest, time_to_los
 from nfl_intel.schema import FrameResult, TrackedPlayer, write_csv
 
 LOS = 70.0          # 40 yards from the goal line
@@ -79,19 +79,19 @@ def test_film_rows_measure_each_stat_for_the_play_by_plays_player(tmp_path):
     assert got["time_to_los"]["how"] == "lone back"
 
 
-def test_compare_puts_ngs_beside_the_film_and_reads_the_gap_against_the_band(tmp_path):
+def test_compare_puts_the_published_number_beside_the_film_and_reads_the_gap_against_the_band(tmp_path):
     csv, nv = _run(tmp_path)
     pl.DataFrame({"season": [2026], "week": [3], "team_abbr": ["GB"], "player_short_name": ["M.Golden"], "targets": [7],
-                  "avg_cushion": [6.5], "avg_separation": [2.2]}).write_parquet(nv / "ngs_receiving.parquet")
+                  "avg_cushion": [6.5], "avg_separation": [2.2]}).write_parquet(nv / "receiving_stats.parquet")
     pl.DataFrame({"season": [2026], "week": [3], "team_abbr": ["GB"], "player_short_name": ["J.Love"], "attempts": [30],
-                  "avg_time_to_throw": [2.8]}).write_parquet(nv / "ngs_passing.parquet")
+                  "avg_time_to_throw": [2.8]}).write_parquet(nv / "passing_stats.parquet")
     pl.DataFrame({"season": [2026], "week": [3], "team_abbr": ["GB"], "player_short_name": ["X.Other"], "rush_attempts": [12],
-                  "avg_time_to_los": [2.7]}).write_parquet(nv / "ngs_rushing.parquet")
+                  "avg_time_to_los": [2.7]}).write_parquet(nv / "rushing_stats.parquet")
     t = compare(film_rows(csv, nflverse=nv), nv, band={"cushion": {1: 1.0}, "separation": {1: 1.0}, "time_to_throw": {1: 0.5}})
     row = {r["metric"]: r for r in t.iter_rows(named=True)}
-    assert (row["cushion"]["ngs"], row["cushion"]["gap"], row["cushion"]["within"]) == (6.5, 1.5, False)
+    assert (row["cushion"]["published"], row["cushion"]["gap"], row["cushion"]["within"]) == (6.5, 1.5, False)
     assert row["separation"]["within"] and abs(row["time_to_throw"]["gap"] + 2.2) < 1e-9
-    assert row["time_to_los"]["ngs"] is None                        # NGS has no row for him: listed, not judged
+    assert row["time_to_los"]["published"] is None                  # no published row for him: listed, not judged
 
 
 def test_bands_narrow_as_plays_are_added():

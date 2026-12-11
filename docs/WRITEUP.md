@@ -1,4 +1,4 @@
-# Player tracking from All-22 film, checked against Next Gen Stats
+# Player tracking from All-22 film, checked against the league's published stats
 
 Michael Ku · December 2026 · [repository](https://github.com/Mikey-Ku/nfl-intelligence)
 
@@ -8,8 +8,8 @@ players in NFL Pro's All-22 sideline view, maps the painted field to real yards,
 play off the screen, and redraws the play from above, live at 17-18 frames a second on a
 laptop. On three games (78 runs and passes, one never used in training) it identifies
 every play and picks out every quarterback, and on five hand-labelled plays tracked players
-sit 0.89 yd from the same players clicked by hand. Measured the way Next Gen Stats
-measures them, separation comes off the film with no lean against NGS's published numbers;
+sit 0.89 yd from the same players clicked by hand. Measured the way the league
+measures it, separation comes off the film with no lean against the league's published numbers;
 the moment of the throw is where the film is blind.
 
 ## 1. The pipeline
@@ -40,7 +40,7 @@ the moment of the throw is where the film is blind.
 ## 2. How well it works
 
 Every number is checked against something outside the pipeline: official charting, hand
-labels, league tracking, or NGS.
+labels, league tracking, or the league's published stats.
 
 | | result | checked against |
 |---|---|---|
@@ -53,17 +53,18 @@ labels, league tracking, or NGS.
 | Catch model | AUC 0.76; throws to its option 1 / 2 / 3+ gained 12.0 / 9.4 / 5.8 yd | held-out weeks 15-18 |
 | Quarterback from the formation alone | 71%, 96% with charting | 2,572 BDB snaps, 0.4 yd noise |
 
-**Against Next Gen Stats.** NGS publishes a few numbers per player per game. `nfl ngs-check`
-measures four of them on the film and sets them beside NGS's for the same player in the
+**Against the league's published stats.** The league publishes a few tracking stats per player
+per game. `nfl stats-check` measures four of them on the film and sets them beside the published
+ones for the same player in the
 same game. Two questions come first. *Is our number their number?* The same arithmetic run
-on BDB tracking matches NGS's 2023 weekly figures for separation (r 0.87 over 966
+on BDB tracking matches the league's 2023 weekly figures for separation (r 0.87 over 966
 player-weeks, 0.11 yd apart) and time to throw (r 0.88, 0.19 s), and only roughly for
-cushion (r 0.64): NGS measures to "the defender lined up against him", which is not always
+cushion (r 0.64): the league measures to "the defender lined up against him", which is not always
 the nearest. *How far can a few plays stray?* The film holds one to eight plays of a player;
-NGS's number is the whole game. Sampling k plays from BDB player-games on perfect tracking
+the published number is the whole game. Sampling k plays from BDB player-games on perfect tracking
 gives a band: 2.1 yd for one play of separation, 1.2 for three.
 
-| on film, 17 player-games with an NGS number | film − NGS | inside the band |
+| on film, 17 player-games with a published number | film − published | inside the band |
 |---|---|---|
 | Separation, 5 receivers | −0.13 yd on average | 3 of 5 |
 | Time to the line, 3 runners | 0.15 to 0.5 s off | no band (BDB has no runs) |
@@ -108,4 +109,4 @@ gives a band: 2.1 yd for one play of separation, 1.2 for three.
 
 *Code: Python 3.12, ~12,300 lines, 224 tests. Ultralytics YOLO11, BoT-SORT, PyTorch on
 Apple MPS, OpenCV, Apple Vision, Polars, scikit-learn; NFL Big Data Bowl 2026 tracking and
-nflverse play-by-play, FTN charting and NGS data. Film and models stay outside the repository.*
+nflverse play-by-play, FTN charting and the league's published player stats. Film and models stay outside the repository.*
