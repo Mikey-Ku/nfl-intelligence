@@ -115,6 +115,8 @@ those rows, so anything built on the Big Data Bowl layout can read it.
 |---|---|
 | `scripts/make_showcase.py` | Builds the two showcase videos from chosen plays with captions. |
 | `scripts/make_readme_media.py` | Builds the README's two GIFs from `data/clips/live-02.mp4` with the current drawing code. |
+| `scripts/model_results.py` | Writes the trained models' held-out scores, each with its baseline and sample size, to `docs/results/models.json` and prints the SHOWCASE table. |
+| `docs/results/models.json` | The committed record of those scores (the models themselves are not committed). |
 | `tests/` | 218 tests, synthetic data only, no footage. `formations.py` is the shared synthetic play (a shotgun formation and a film of it); `conftest.py` runs Qt offscreen. Each `test_*.py` matches a module or a stage. |
 | `README.md` | The front page: what it does, what it looks like, quick start. |
 | `docs/USAGE.md` | Every command and flag, output files, training, how to know it is working. |

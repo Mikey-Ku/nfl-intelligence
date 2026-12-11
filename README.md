@@ -42,7 +42,7 @@ moments it swung and why.
   </tr>
   <tr>
     <td align="center"><h3>90%</h3>of 1,531 hand-labelled player positions found</td>
-    <td align="center"><h3>AUC 0.76</h3>catch model trained on the league's own tracking data, held-out weeks</td>
+    <td align="center"><h3>AUC 0.76</h3>catch model on the league's own tracking data, 3,246 held-out plays (chance: 0.5)</td>
     <td align="center"><h3>17-18 fps</h3>on 4K capture with the full analysis, Apple M5</td>
   </tr>
 </table>
