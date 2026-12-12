@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NFL Intelligence: plays tracked from film, drawn from above</title>
+    <meta name="description" content="Player tracking in yards, pulled out of All-22 film by a computer-vision pipeline, replayed from above with the play's read and its value over time." />
+  </head>
+  <body>
+    <header class="top">
+      <div>
+        <h1>NFL Intelligence</h1>
+        <p class="lede">Film in, player tracking in yards out. Each play below was tracked from All-22 film by the pipeline and is redrawn here from above, with how it read the play and how the best throw's value moved.</p>
+      </div>
+      <nav>
+        <a href="https://github.com/Mikey-Ku/nfl-intelligence">Code on GitHub</a>
+        <a href="https://github.com/Mikey-Ku/nfl-intelligence/blob/main/docs/SHOWCASE.md">How it was measured</a>
+      </nav>
+    </header>
+
+    <main>
+      <aside class="plays" aria-label="Plays">
+        <h2>Plays</h2>
+        <ol id="play-list"></ol>
+        <p class="note">No film or frames are shown or stored here: only where each player stood, in yards, and what the play log says.</p>
+      </aside>
+
+      <section class="stage">
+        <div class="headline">
+          <div>
+            <div id="play-title" class="play-title"></div>
+            <div id="play-result" class="play-result"></div>
+          </div>
+          <div id="badge" class="badge" hidden>made-up sample</div>
+        </div>
+        <canvas id="field" aria-label="The play from above"></canvas>
+        <div class="controls">
+          <button id="toggle" type="button" aria-label="Play or pause">Pause</button>
+          <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Time in the play" />
+          <span id="clock" class="clock">0.0 s</span>
+          <label><input id="speed" type="checkbox" /> half speed</label>
+          <label><input id="trails" type="checkbox" checked /> trails</label>
+          <label><input id="labels" type="checkbox" checked /> names</label>
+        </div>
+        <div class="legend" id="legend"></div>
+        <h3 class="chart-title">Play value: expected yards of the best throw available <span class="muted">(dashed: a typical play from the same spot)</span></h3>
+        <div id="chart"></div>
+      </section>
+
+      <aside class="read" aria-label="How the pipeline read the play">
+        <h2>The read</h2>
+        <dl id="read"></dl>
+        <h2>Right now</h2>
+        <div id="now" class="now"></div>
+        <div id="options"></div>
+      </aside>
+    </main>
+
+    <section class="results">
+      <h2>How well it works</h2>
+      <div class="tiles" id="tiles"></div>
+      <div id="models"></div>
+      <h2>What it doesn't do yet</h2>
+      <ul class="limits">
+        <li>Who is who inside a pile: about 13 identity changes a play on the five hand-labelled plays, against a target of 2. A pile is drawn as one area, and nobody in it is named until he comes out.</li>
+        <li>The ball: the film can't see it, so the moment of the throw is worked back from where the receiver was when it arrived.</li>
+        <li>Dark jerseys: the number reader names almost only light shirts so far.</li>
+        <li>The end-zone camera angle isn't mapped; only the sideline view is.</li>
+      </ul>
+    </section>
+
+    <footer>
+      Tracking from the NFL Pro All-22 film; play-by-play and charting from nflverse; models trained on NFL Big Data Bowl tracking (non-commercial use). Not affiliated with the NFL.
+    </footer>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
