@@ -23,6 +23,11 @@ MISREAD = {"OB": "QB", "0B": "QB", "O8": "QB", "Q8": "QB", "C8": "CB", "WA": "WR
 SUFFIXES = {"jr.", "jr", "sr.", "sr", "ii", "iii", "iv", "v"}
 
 
+def _misread_suffix(word: str) -> bool:
+    """A "III" or "II" the OCR read with an l or a 1 in it ("IIl", "Il1"): not a surname."""
+    return len(word) >= 2 and set(word) <= set("Il1|") and "I" in word
+
+
 @dataclass
 class Listed:
     number: int
@@ -31,7 +36,7 @@ class Listed:
 
     @property
     def last_name(self) -> str:
-        parts = [p for p in self.name.split() if p.lower() not in SUFFIXES]
+        parts = [p for p in self.name.split() if p.lower() not in SUFFIXES and not _misread_suffix(p)]
         return parts[-1] if parts else self.name
 
     def is_called(self, short: str) -> bool:
