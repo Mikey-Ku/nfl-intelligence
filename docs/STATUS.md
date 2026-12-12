@@ -343,8 +343,12 @@ Measuring is finished; what would lift the project from here is in the next sect
 - Crop-level "readable" labels for dark jerseys (a few hundred crops) so the number reader
   learns them; today it names almost only light shirts.
 - Ground truth for the looks, so the 85% stops being an eye estimate.
-- Roster fallback from nflverse weekly rosters when NFL Pro's on-field list is not on
-  screen.
+- Roster fallback: done 2026-12-12. With NFL Pro's on-field list off screen, a number read
+  off a shirt is named from the two teams' active rosters for the week (nflverse). Against
+  the 292 names the three runs gave by number from the list (counted play by play), the
+  roster gives the same man for 284;
+  the other 8 are a name the list's OCR misread ("IIl" for a "III", now fixed) and a
+  two-way player the roster lists on offense only, who is then left unnamed on defense.
 - The end-zone angle, if ever: the long lens defeats the camera model and the sideline
   read already covers it.
 

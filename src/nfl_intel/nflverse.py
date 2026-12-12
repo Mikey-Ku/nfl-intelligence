@@ -1,4 +1,5 @@
 """Fetch the public nflverse files the analysis reads: play-by-play, FTN charting, participation,
+weekly rosters (names for jersey numbers when NFL Pro's on-field list isn't on screen),
 and the league's published per-player tracking stats (one file each for all seasons, for
 `nfl stats-check`).
 
@@ -17,6 +18,7 @@ FILES = {
     "play-by-play": "pbp/play_by_play_{season}.parquet",
     "charting": "ftn_charting/ftn_charting_{season}.parquet",
     "participation": "pbp_participation/pbp_participation_{season}.parquet",
+    "rosters": "weekly_rosters/roster_weekly_{season}.parquet",
     "passing-stats": "nextgen_stats/ngs_passing.parquet",
     "receiving-stats": "nextgen_stats/ngs_receiving.parquet",
     "rushing-stats": "nextgen_stats/ngs_rushing.parquet",

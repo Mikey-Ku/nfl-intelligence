@@ -31,6 +31,7 @@ from .looks import LookBook, ShotLooks
 from .personnel import BACKFIELD, BACKS, D_LINE, LINEBACKERS, LINEMEN, name_players
 from .playinfo import PlayRecord, match_play, read_screen
 from .roles import assign_roles, describe_look, lined_up, update_roles
+from .roster import weekly_roster
 from .schema import FrameResult, TrackedPlayer
 from .stats import PER_SIDE, LiveStats, PanelSection
 from .style import play_colors
@@ -263,9 +264,10 @@ class AnalysisView:
 class PlayAnalyzer(AnalysisView):
     def __init__(self, value_model: PassValueModel | None = None, coverage_model=None, read_plays: bool = True,
                  record: PlayRecord | None = None, score_every: int = 1, use_hints: bool = True, number_reader=None,
-                 look_embedder=None):
+                 look_embedder=None, nflverse_root: str = "data/nflverse"):
         super().__init__()
         self.number_reader = number_reader  # jersey.NumberReader: puts roster names on players by their numbers
+        self.nflverse_root = nflverse_root  # where `nfl data` put the weekly rosters, the fallback list for numbers
         self.look_embedder = look_embedder  # looks.LookEmbedder: knows a named player again by his look
         self.book = LookBook()              # what each player has looked like, over the whole game
         self.use_hints = use_hints          # False: roles from the formation alone, to mark them against the charting
@@ -335,6 +337,8 @@ class PlayAnalyzer(AnalysisView):
         out["hints_used"] = self.use_hints
         out["names"] = sorted(v for v in self.labels.values() if v != "QB" and not (v[0] in "RD" and (v[1:].isdigit() or v[1:] == "?")))
         out["numbers"] = {p.last_name: p.number for p in self.by_number.values()}
+        if self.by_number and rec is not None and rec.on_field is None:
+            out["numbers_from"] = "the week's roster"
         out["looks"] = {p.last_name: p.number for p in self.by_look.values()}
         if self._kits.fitted:           # how long named players' boxes showed a clear kit, and how much of that was the other side's
             out["kits"] = {"read_s": round(self._kit_time[0], 1), "other_side_s": round(self._kit_time[1], 2)}
@@ -383,6 +387,7 @@ class PlayAnalyzer(AnalysisView):
         self._kit_t: float | None = None
         self._looks = ShotLooks(self.look_embedder) if self.look_embedder is not None else None
         self.by_number: dict[int, object] = {}       # slot id -> personnel.Listed, from the jersey number
+        self._roster: tuple[str, object] | None = None   # (game id, the week's roster) when the on-field list is missing
         self.by_look: dict[int, object] = {}         # slot id -> personnel.Listed, from his look on earlier plays
         self.history = []
         self.at_snap: dict[int, np.ndarray] = {}
@@ -530,9 +535,24 @@ class PlayAnalyzer(AnalysisView):
         A number read off the shirt beats a name the formation guessed."""
         sides = {sid: "offense" if r in OFFENSE_ROLES else "defense"
                  for sid, r in self.roles.items() if r in OFFENSE_ROLES + DEFENSE_ROLES}
-        self.by_number = self._numbers.names(sides, self.record.on_field)
-        self._name_by_look(sides)
+        self.by_number = self._numbers.names(sides, self._number_list())
+        if self.record.on_field is not None:           # looks are matched only among the eleven on the field
+            self._name_by_look(sides)
         self._apply_numbers()
+
+    def _number_list(self):
+        """Who a read number can be: NFL Pro's on-field list when it was on screen, else the two
+        teams' active rosters for the week from nflverse (`roster.py`), else None."""
+        rec = self.record
+        if rec is None:
+            return None
+        if rec.on_field is not None:
+            return rec.on_field
+        if not rec.matched or not rec.header.offense or not rec.defense:
+            return None
+        if self._roster is None or self._roster[0] != rec.game_id:
+            self._roster = (rec.game_id, weekly_roster(rec.game_id, rec.header.offense, rec.defense, self.nflverse_root))
+        return self._roster[1]
 
     def _name_by_look(self, sides: dict) -> None:
         """Players without a number read, named from how they looked when their number was
@@ -895,7 +915,7 @@ class PlayAnalyzer(AnalysisView):
                     if self.snap.update(result.t, players) is not None:
                         self.snap_t = self.snap.snap_t
                         self._name_roles()
-        if self._numbers is not None and self.roles and self.record is not None and self.record.on_field is not None \
+        if self._numbers is not None and self.roles and self._number_list() is not None \
                 and self._mapped_frames % NUMBERS_EVERY == 0:
             self._name_by_number()
         out.anchor, out.snap_t, out.look = self.anchor, self.snap_t, self.look
