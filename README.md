@@ -7,7 +7,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white" alt="Python 3.12">
   <img src="https://img.shields.io/badge/built%20on-Apple%20silicon-000000?logo=apple&logoColor=white" alt="Built on Apple silicon">
-  <img src="https://img.shields.io/badge/tests-218%20passing-2ea44f" alt="218 tests">
+  <a href="https://github.com/Mikey-Ku/nfl-intelligence/actions/workflows/tests.yml"><img src="https://github.com/Mikey-Ku/nfl-intelligence/actions/workflows/tests.yml/badge.svg?branch=main" alt="tests"></a>
   <img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT">
 </p>
 
