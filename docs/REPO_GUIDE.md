@@ -102,6 +102,7 @@ those rows, so anything built on the Big Data Bowl layout can read it.
 | `gametable.py` | `nfl game-table`: one table for a game from runs' CSVs and play logs, a row per player per play (who, how known, snap position and depth, top speed, distance run, moments as the best throw) and per-player totals. |
 | `roles_check.py` | `nfl roles-check`: marks role assignment against 2,572 real snaps, with and without the charted hints. |
 | `plays_check.py` | `nfl plays-check`: marks a play log against the official charting (alignment, backs, box, rushers). |
+| `stats_check.py` | `nfl stats-check`: the tracking stats the league publishes per player per game (cushion, separation, time to throw, time to the line) measured on a run and set beside the published ones. The same arithmetic is checked on Big Data Bowl tracking against the published 2023 numbers first, and each film gap is read against how far a few plays' average strays on perfect tracking. |
 | `truth.py` | `nfl truth`: click where each player stands on frames of a run, half a second apart; clicks become yards through the run's own mapping, numbers carry by nearness; writes truth in the tracking schema. |
 | `evaluate.py` | `nfl eval`: position error (with its steady offset and the spread around it), recall, identity switches and MOTA against that truth. Players are paired after the offset is taken out, and identity is the field tracker's `slot`. A player marked as in a pile counts as found and not as named: the share named is reported beside the switches. |
 | `train.py` | `nfl prelabel` and `nfl train`: keyframes with detector boxes to correct, a dataset YAML, a two-stage YOLO fine-tune. |
@@ -115,11 +116,12 @@ those rows, so anything built on the Big Data Bowl layout can read it.
 |---|---|
 | `scripts/make_showcase.py` | Builds the two showcase videos from chosen plays with captions. |
 | `scripts/make_readme_media.py` | Builds the README's two GIFs from `data/clips/live-02.mp4` with the current drawing code. |
-| `tests/` | 218 tests, synthetic data only, no footage. `formations.py` is the shared synthetic play (a shotgun formation and a film of it); `conftest.py` runs Qt offscreen. Each `test_*.py` matches a module or a stage. |
+| `tests/` | 224 tests, synthetic data only, no footage. `formations.py` is the shared synthetic play (a shotgun formation and a film of it); `conftest.py` runs Qt offscreen. Each `test_*.py` matches a module or a stage. |
 | `README.md` | The front page: what it does, what it looks like, quick start. |
 | `docs/USAGE.md` | Every command and flag, output files, training, how to know it is working. |
 | `docs/STATUS.md` | Where each capability stands, with its measured number, what is next, known limits. |
 | `docs/SHOWCASE.md` | What it achieves, with every number's source. |
+| `docs/WRITEUP.md` | The two-page technical summary: the pipeline, the results against hand labels, charting and the league's published stats, what was learned. |
 | `docs/PRIOR_ART.md` | What exists elsewhere and why the detector is the bottleneck. |
 | `docs/BRIEF.md` | The original scope. |
 | `docs/media/` | Pictures for the README: the top-down view with the panel, the pipeline diagram, and one eight-second GIF of film beside the tracking (the only footage in the repository, committed on purpose). |
