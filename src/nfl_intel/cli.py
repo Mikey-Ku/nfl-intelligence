@@ -13,6 +13,7 @@
   nfl value-train                    train the pass value models on Big Data Bowl throws
   nfl coverage-train                 train man/zone and coverage-shell recognition
   nfl value-demo --week 16           replay real plays top-down with the live plus/minus
+  nfl pile-check outputs/run/*.csv   identity through piles, checked without hand labels
   nfl stats-check outputs/run/*.csv  film against the league's published tracking stats: cushion, separation, time to throw
 """
 
@@ -617,6 +618,12 @@ def cmd_stats_check(args) -> None:
     report(args.csvs, args.nflverse, None if args.no_bdb else args.bdb, args.out)
 
 
+def cmd_pile_check(args) -> None:
+    from .pile_check import report
+
+    report(args.csvs, args.out, args.film, args.weights, tuple(args.span))
+
+
 def cmd_boxes(args) -> None:
     from .boxes import edit_interactive
 
@@ -801,6 +808,14 @@ def build_parser() -> argparse.ArgumentParser:
     ng.add_argument("--no-bdb", action="store_true", help="film against the published numbers only")
     ng.add_argument("--out", help="the per player-game table as CSV")
     ng.set_defaults(func=cmd_stats_check)
+
+    pk = sub.add_parser("pile-check", help="identity through piles without hand labels: names read off shirts, impossible speeds")
+    pk.add_argument("csvs", nargs="+", help="tracking CSVs; each .plays.json sits beside its CSV")
+    pk.add_argument("--out", help="the results as JSON")
+    pk.add_argument("--film", help="folder with each run's <clip>.mp4: also read jersey numbers on the film before and after each pile")
+    pk.add_argument("--weights", default="models/jersey.pt", help="the number reader, with --film")
+    pk.add_argument("--span", type=float, nargs="+", default=[1.0], help="seconds of film read on each side of a pile, with --film")
+    pk.set_defaults(func=cmd_pile_check)
 
     tu = sub.add_parser("truth", help="click where each player stands on sampled frames of a run: hand-labelled truth for `nfl eval`")
     tu.add_argument("video")

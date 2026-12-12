@@ -240,6 +240,49 @@ rusher, which are not piles, and the labels.
 
 Five plays are a small sample, four of them from one game and one from the unseen game.
 
+### Identity through piles, without labels (2026-12-12)
+
+The labels can't say whether a player comes out of a pile as himself, because in a crowd they
+trade players too. `nfl pile-check` (`pile_check.py`) tries two checks that need no labels, on
+all 66 plays of `outputs/v14`: 756 times a player went into a pile and came out again, seen
+clear on both sides. Results in `docs/results/pile_check.json`.
+
+**Speed.** A player who comes out somewhere he could not have run to has changed men. 10 of the
+753 exits that could be measured (1.3%) need more than 11 yd/s over a quarter of a second,
+against 0.06% of the 152,174 quarter-seconds away from piles; going in to coming out, none do.
+That is about 20 times the background, but it is a floor: teammates who trade places in a pile are next to
+each other, and a swap between neighbours needs no burst.
+
+**Numbers on the film.** The number read in the seconds before a player goes in, against the
+one read as he comes out. The same comparison on two stretches of one player with no pile
+anywhere near gives the reader's own disagreement. The run's names can't be used for this: a
+slot's name is voted over the whole play, so it cannot change at a pile.
+
+| window each side | numbers read on both sides, of 756 | differ across a pile | differ with no pile | p (one-sided Fisher) |
+|---|---|---|---|---|
+| 1 s, read as `jersey.assign` reads | 9 | 2 (22%) | 1 of 12 (8%) | 0.39 |
+| 1 s, strongest number on any sure frame | 30 | 13 (43%) | 6 of 31 (19%) | 0.04 |
+| 2 s, as `assign` reads | 12 | 2 (17%) | 1 of 13 (8%) | 0.47 |
+| 2 s, any sure frame | 40 | 19 (48%) | 7 of 40 (18%) | 0.004 |
+| 3 s, any sure frame | 45 | 22 (49%) | 22 of 58 (38%) | 0.18 |
+
+What it says, and doesn't:
+- Where a number can be read on both sides, it disagrees across a pile much more often than
+  with no pile, at 1 and 2 s. At 3 s the no-pile stretches disagree with themselves 38% of the
+  time and the difference is gone. So swaps between teammates in a pile look common, not
+  rare. That is consistent with the 13 changes a play the labelled plays still count.
+- The check sees only 1.6% of passages at the reader's own bar and 4 to 6% at the looser one,
+  so it can size the problem roughly but can't measure a fix: halving the swaps would move 19
+  of 40 to about 10, and the next run's 40 would be different passages.
+- Most of the loose-level disagreement is linemen (12 of 22 at 2 s, against 7 of 18 for
+  everyone else). The no-pile stretches are not split by role, and linemen are the hardest
+  numbers to read, so how much of that is the reader is not known.
+- 66 plays, three clips, two games.
+
+Before re-pairing players at the pile exit (#28, step 2), it needs a yardstick that sees
+most exits: identities at pile exits checked by eye on a few plays, or a number reader that
+reads far more of them (#29, dark jerseys, is part of that).
+
 ## Against the league's published stats (2026-12-06)
 
 The league publishes a handful of tracking stats per player per game, and nflverse carries them:
