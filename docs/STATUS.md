@@ -1,6 +1,6 @@
 # Project status
 
-Last updated 2026-11-12. "Measured" means a number checked against charting, tracking data
+Last updated 2026-12-06. "Measured" means a number checked against charting, tracking data
 or by eye on frames; "by eye" means no ground truth exists yet. [SHOWCASE.md](SHOWCASE.md)
 says where each number comes from; [USAGE.md](USAGE.md#how-to-know-it-is-working) says how
 to see each of these for yourself on a run.
@@ -24,6 +24,7 @@ to see each of these for yourself on a run.
 | Names from jersey numbers | Working on light jerseys | 3.4 of 22 a play, 36 of 36 right; dark jerseys hardly read | `numbers` in the play log |
 | Names from looks | Working, by eye only | +0.8 a play at ~85% | `looks` in the play log; `game-table` `known_by` |
 | Throw grade | Experimental | throw moment within 0.6 s only 69% of the time | marked firm only when the rank holds |
+| Against the league's published stats | Working, small sample | separation leans -0.13 yd against the published numbers over 5 receiver-games, 3 of them as close as perfect tracking would be on as few plays; time to the line 0.15 to 0.52 s off for 3 runners; time to throw right for one game, a second short for the other (see below) | `nfl stats-check` |
 | Game table | Working | 621 player-plays over 42 plays on the test game | `nfl game-table` |
 | Detector fine-tuning | Done once, on 275 corrected frames | players found 80.5% → 91.1% on 55 held-out frames; see below | `nfl prelabel`, `nfl boxes`, `nfl train` |
 | Officials and the bench | Officials dropped by sight with the fine-tuned detector, by count and position with the stock one, and given no box or team either way; the bench kept out by the border measured in yards | boxes on an official 53 → 4 on the held-out frames; a side is never more than eleven, on the panel or in boxes: after the snap a man nobody has named is boxed only while his side is short of eleven, so the official on the sideline is not; with a play read the panel shows a block for each side in place of the counts | |
@@ -239,6 +240,63 @@ rusher, which are not piles, and the labels.
 
 Five plays are a small sample, four of them from one game and one from the unseen game.
 
+## Against the league's published stats (2026-12-06)
+
+The league publishes a handful of tracking stats per player per game, and nflverse carries them:
+a targeted receiver's **cushion** (his defender's distance at the snap) and **separation**
+(his nearest defender's distance when the ball arrives), a quarterback's **time to throw**,
+a ball carrier's **time to the line of scrimmage**. `nfl stats-check` measures the same four
+on the film and sets each player's number beside the published one for the same game. Two things have
+to be settled first, and the command does both.
+
+**Is our number their number?** The same arithmetic on Big Data Bowl 2023 tracking, which is
+the league's own chip positions, against the published 2023 weekly numbers, for every player-week
+where the set holds at least 70% of his targets or attempts:
+
+| | player-weeks | r | ours - published | typical gap |
+|---|---|---|---|---|
+| separation, nearest defender when the ball arrives | 966 | 0.87 | -0.11 yd | 0.29 yd |
+| time to throw | 452 | 0.88 | -0.19 s | 0.20 s |
+| cushion, nearest coverage player at the snap | 1,040 | 0.64 | -0.60 yd | 0.98 yd |
+
+Separation and time to throw are the same stat. Cushion is only roughly: the league measures to
+"the defender he is lined up against", which the nearest man is not always, and no reading
+of that tried (nearest downfield, nearest in his lane, weighted to the side) did better than
+r 0.65.
+
+**How far can a few plays stray?** The film has one to eight plays of a player in a game;
+the published number is the whole game. Drawing k plays from each player-game in the same BDB set,
+on perfect tracking, says how far a k-play average lands from the whole game's: for
+separation the 80% band is 2.1 yd for one play, 1.5 for two, 1.2 for three. A film number
+inside its band is as close as perfect tracking would usually be.
+
+**On film** (`outputs/v14`, both games, 29 plays measured; the league lists a player only past a
+minimum of plays, so 17 of the 35 player-games on film have a number to compare):
+
+| | player-games | plays | film - published, on average | inside the 80% band |
+|---|---|---|---|---|
+| separation | 5 | 9 | -0.13 yd | 3 of 5 |
+| cushion | 5 | 9 | -1.15 yd | 4 of 5 |
+| time to the line | 3 | 6 | -0.01 s (-0.40 to +0.52) | no band: the BDB set has no runs |
+| time to throw | 4 | 21 | -0.60 s | 2 of 4 |
+
+Time to throw is right for both quarterbacks in the night game (2.71 s against the published 2.73,
+2.31 against 2.65) and a second short for both in Panthers at Browns (2.10 against 3.09,
+2.12 against 3.17). Two reasons, both measured. The film can't see the ball, so the release
+is worked back from where the target was when it arrived, and where he was at the ball's
+depth for a while the moment that fits a typical hold is taken. Run on BDB tracking with
+0.4 yd of noise, that estimate is within 0.3 s on 66% of 2,444 passes and orders
+quarterbacks right (r 0.78 over 97 quarterback-games), but it keeps only 48% of how much
+longer one quarterback holds the ball than another: a slow game reads as an ordinary one.
+And the passes the film found a throw on are not a fair draw: Watson's average 0.3 air yards,
+against 5.9 over his game, so they are mostly screens, which are quick.
+
+The sample is small: 17 player-games. What it shows is that the definitions are the league's
+where they can be checked, that separation and time to the line come off the film at about
+the published values with no lean either way (a single receiver's number still strays by a yard or
+two on one to three plays, mostly as it would on perfect tracking), and where the film is blind (the
+moment of the throw).
+
 ## Where it stands, in one paragraph
 
 Measured on three games, 78 runs and passes, 27 minutes of film. Reading the screen, pinning the field
@@ -320,7 +378,13 @@ tracker. The throw grade stays rough for that reason.
 - **The end-zone angle** is not mapped; the sideline read is replayed over it instead.
 - **Run plays** get roles and a formation but no value: the models score passes.
 - **The throw grade** cannot get better than the throw moment, and without tracking the ball
-  that is within 0.6 s only 69% of the time.
+  that is within 0.6 s only 69% of the time. The moment also keeps only half of how much
+  longer one quarterback holds the ball than another (`nfl stats-check`), so a time to throw
+  from film orders quarterbacks and understates the gap between them. The quarterback's own
+  motion can't be tested as a fix on the Big Data Bowl set: its passer's track ends at the
+  throw, and his set (feet back under 1.5 yd/s after the drop) comes before the release on
+  only 44% of 14,105 passes, 0.5 s before it at the median. That needs tracking that runs
+  past the throw, such as the Kaggle Helmet Assignment set.
 - **Officials** are recognised by sight only with the fine-tuned detector; the stock one
   keeps them out of the eleven by count and position.
 - **Values above 20 expected yards** on 4 of 22 passes are plausible but unverified.
