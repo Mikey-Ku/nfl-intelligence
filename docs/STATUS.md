@@ -19,8 +19,8 @@ to see each of these for yourself on a run.
 | Anchoring to real yard lines | Working | 36 of 40 from the numbers, rest from the formation | `line of scrimmage ... settled by` line; `anchored_by` in the play log |
 | Snap detection | Working | 0.0-0.2 s late on 4 plays by eye, then corrected | `snap` in the play log; `--topdown` video |
 | Roles from the formation | Working | QB 39 of 42 on film; 71% / 96% on 2,572 BDB snaps | `nfl plays-check`, `nfl roles-check` |
-| Pass value and plus/minus | Working | catch AUC 0.76; 22 of 24 passes valued | `nfl value-train` prints the held-out scores |
-| Coverage read (man/zone, shell) | Working, rough | 70% at the snap, 77% after 2 s (always zone: 57%) | `nfl coverage-train` |
+| Pass value and plus/minus | Working | catch AUC 0.758 on 3,246 held-out plays; yards on a catch off by 4.17 yd (always the median: 6.83); 22 of 24 passes valued | `nfl value-train`; [results/models.json](results/models.json) |
+| Coverage read (man/zone, shell) | Working, rough | man or zone 69.5% at the snap (always zone 57.2%, 3,195 plays), 76.8% at 2 s (always zone 58.3%, 2,652 plays) | `nfl coverage-train`; [results/models.json](results/models.json) |
 | Names from jersey numbers | Working on light jerseys | 3.4 of 22 a play, 36 of 36 right; dark jerseys hardly read | `numbers` in the play log |
 | Names from looks | Working, by eye only | +0.8 a play at ~85% | `looks` in the play log; `game-table` `known_by` |
 | Throw grade | Experimental | throw moment within 0.6 s only 69% of the time | marked firm only when the rank holds |

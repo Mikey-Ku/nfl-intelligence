@@ -1,0 +1,207 @@
+{
+  "about": "Held-out scores of the models behind the plus/minus and the coverage read, trained and tested on NFL Big Data Bowl 2026 tracking (2023 season). Written by scripts/model_results.py.",
+  "results": [
+    {
+      "model": "catch",
+      "metric": "AUC",
+      "value": 0.758,
+      "baseline": 0.5,
+      "baseline_is": "a coin flip",
+      "trained_on": "2023 weeks 1-14",
+      "tested_on": "2023 weeks 15-18",
+      "plays": 3246,
+      "command": "nfl value-train"
+    },
+    {
+      "model": "catch",
+      "metric": "log loss",
+      "value": 0.53,
+      "baseline": 0.621,
+      "baseline_is": "always the average catch rate, 68.7%",
+      "trained_on": "2023 weeks 1-14",
+      "tested_on": "2023 weeks 15-18",
+      "plays": 3246,
+      "command": "nfl value-train"
+    },
+    {
+      "model": "catch",
+      "metric": "Brier score",
+      "value": 0.176,
+      "baseline": 0.215,
+      "baseline_is": "always the average catch rate",
+      "trained_on": "2023 weeks 1-14",
+      "tested_on": "2023 weeks 15-18",
+      "plays": 3246,
+      "command": "nfl value-train"
+    },
+    {
+      "model": "yards on a catch",
+      "metric": "mean absolute error, yd",
+      "value": 4.17,
+      "baseline": 6.83,
+      "baseline_is": "always the median gain",
+      "trained_on": "2023 weeks 1-14",
+      "tested_on": "2023 weeks 15-18",
+      "plays": 2231,
+      "plays_note": "the completed passes among the held-out plays",
+      "command": "nfl value-train"
+    },
+    {
+      "model": "man or zone",
+      "metric": "accuracy",
+      "value": 0.695,
+      "baseline": 0.572,
+      "baseline_is": "always zone",
+      "trained_on": "2023 weeks 1-14",
+      "tested_on": "2023 weeks 15-18",
+      "plays": 3195,
+      "when": "at the snap",
+      "command": "nfl coverage-train"
+    },
+    {
+      "model": "coverage shell",
+      "metric": "accuracy",
+      "value": 0.446,
+      "baseline": 0.364,
+      "baseline_is": "always the most common shell",
+      "trained_on": "2023 weeks 1-14",
+      "tested_on": "2023 weeks 15-18",
+      "plays": 3195,
+      "when": "at the snap",
+      "command": "nfl coverage-train"
+    },
+    {
+      "model": "man or zone",
+      "metric": "accuracy",
+      "value": 0.718,
+      "baseline": 0.572,
+      "baseline_is": "always zone",
+      "trained_on": "2023 weeks 1-14",
+      "tested_on": "2023 weeks 15-18",
+      "plays": 3195,
+      "when": "0.5 s after the snap",
+      "command": "nfl coverage-train"
+    },
+    {
+      "model": "coverage shell",
+      "metric": "accuracy",
+      "value": 0.501,
+      "baseline": 0.364,
+      "baseline_is": "always the most common shell",
+      "trained_on": "2023 weeks 1-14",
+      "tested_on": "2023 weeks 15-18",
+      "plays": 3195,
+      "when": "0.5 s after the snap",
+      "command": "nfl coverage-train"
+    },
+    {
+      "model": "man or zone",
+      "metric": "accuracy",
+      "value": 0.74,
+      "baseline": 0.572,
+      "baseline_is": "always zone",
+      "trained_on": "2023 weeks 1-14",
+      "tested_on": "2023 weeks 15-18",
+      "plays": 3194,
+      "when": "1 s after the snap",
+      "command": "nfl coverage-train"
+    },
+    {
+      "model": "coverage shell",
+      "metric": "accuracy",
+      "value": 0.539,
+      "baseline": 0.364,
+      "baseline_is": "always the most common shell",
+      "trained_on": "2023 weeks 1-14",
+      "tested_on": "2023 weeks 15-18",
+      "plays": 3194,
+      "when": "1 s after the snap",
+      "command": "nfl coverage-train"
+    },
+    {
+      "model": "man or zone",
+      "metric": "accuracy",
+      "value": 0.748,
+      "baseline": 0.573,
+      "baseline_is": "always zone",
+      "trained_on": "2023 weeks 1-14",
+      "tested_on": "2023 weeks 15-18",
+      "plays": 3154,
+      "when": "1.5 s after the snap",
+      "command": "nfl coverage-train"
+    },
+    {
+      "model": "coverage shell",
+      "metric": "accuracy",
+      "value": 0.566,
+      "baseline": 0.364,
+      "baseline_is": "always the most common shell",
+      "trained_on": "2023 weeks 1-14",
+      "tested_on": "2023 weeks 15-18",
+      "plays": 3154,
+      "when": "1.5 s after the snap",
+      "command": "nfl coverage-train"
+    },
+    {
+      "model": "man or zone",
+      "metric": "accuracy",
+      "value": 0.768,
+      "baseline": 0.583,
+      "baseline_is": "always zone",
+      "trained_on": "2023 weeks 1-14",
+      "tested_on": "2023 weeks 15-18",
+      "plays": 2652,
+      "when": "2 s after the snap",
+      "command": "nfl coverage-train"
+    },
+    {
+      "model": "coverage shell",
+      "metric": "accuracy",
+      "value": 0.591,
+      "baseline": 0.357,
+      "baseline_is": "always the most common shell",
+      "trained_on": "2023 weeks 1-14",
+      "tested_on": "2023 weeks 15-18",
+      "plays": 2652,
+      "when": "2 s after the snap",
+      "command": "nfl coverage-train"
+    },
+    {
+      "model": "catch",
+      "metric": "calibration, worst of five bins",
+      "plays": 3246,
+      "value": 0.031,
+      "baseline_is": "perfect: predicted and actual catch rate agree in every fifth of the predictions",
+      "auc_rescored": 0.758,
+      "bins": [
+        {
+          "predicted": 0.369,
+          "actual": 0.36,
+          "plays": 650
+        },
+        {
+          "predicted": 0.606,
+          "actual": 0.575,
+          "plays": 650
+        },
+        {
+          "predicted": 0.756,
+          "actual": 0.775,
+          "plays": 650
+        },
+        {
+          "predicted": 0.85,
+          "actual": 0.828,
+          "plays": 650
+        },
+        {
+          "predicted": 0.92,
+          "actual": 0.9,
+          "plays": 650
+        }
+      ],
+      "tested_on": "2023 weeks 15-18",
+      "command": "scripts/model_results.py"
+    }
+  ]
+}
