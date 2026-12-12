@@ -5,8 +5,8 @@ it into the kind of live analysis the league shows from its sensor data: every p
 top-down field in real yards, who is who, the formation, the coverage read, and a running
 "play value" with a plus/minus for the pass the quarterback could throw right now.
 
-Built solo, 2026-09-25 to 2026-10-09, about 8,400 lines of Python, 134 tests. Private
-repository `Mikey-Ku/nfl-intelligence`.
+Built solo from 2026-09-25; as of 2026-12-12 about 12,300 lines of Python and 226 tests.
+Public repository `Mikey-Ku/nfl-intelligence` (MIT).
 
 ## The one-minute version
 
@@ -88,13 +88,38 @@ plays of 14 frames each, four from Panthers at Browns and one from the unseen ni
 Five plays are a small sample. Position held on every one, the unseen game included.
 Identity holds between the teams and not among teammates in a pile.
 
-**The models** (held-out weeks 15-18 of the 2023 season, `nfl value-train`):
+**Against the league's published stats** (`nfl stats-check` on `outputs/v14`, 2026-12-06; the
+league's published per-player numbers from nflverse; details in [STATUS.md](STATUS.md#against-the-leagues-published-stats-2026-12-06)):
 
 | | |
 |---|---|
-| Catch model AUC | 0.76, calibrated within 3 points |
-| Yards gained when the quarterback threw to the model's option 1 / 2 / 3+ | 12.0 / 9.4 / 5.8 |
-| Coverage: man vs zone right at the snap / after 2 s | 70% / 77% (always "zone": 57%) |
+| Our separation on the league's own 2023 tracking, against the published weekly numbers | r 0.87, 0.11 yd apart on average, 966 player-weeks |
+| Our time to throw, the same way | r 0.88, 0.19 s apart, 452 player-weeks |
+| Separation on film against the published number, same player, same game | no lean (-0.13 yd on average over 5 receivers, 9 plays); 3 of 5 as close as perfect tracking would usually be on so few plays |
+| Time to the line on film against the published number | 2.44 / 3.17 / 2.60 s against 2.59 / 2.66 / 2.99 for three runners |
+| Time to throw on film against the published number | right in one game (2.71 vs 2.73 s), a second short in the other |
+| The film's throw timing on BDB tracking | orders quarterbacks (r 0.78) but keeps 48% of the gap between them |
+
+**The models** (Big Data Bowl tracking, trained on 2023 weeks 1-14 and tested on weeks 15-18;
+`nfl value-train`, `nfl coverage-train`; every number with its baseline and sample in
+[results/models.json](results/models.json), written by `scripts/model_results.py`):
+
+| Model | Measure | Result | Baseline | Held-out plays |
+|---|---|---|---|---|
+| catch | AUC | 0.758 | 0.5, a coin flip | 3,246 |
+| catch | log loss | 0.53 | 0.621, always the average catch rate, 68.7% | 3,246 |
+| catch | Brier score | 0.176 | 0.215, always the average catch rate | 3,246 |
+| yards on a catch | mean absolute error, yd | 4.17 | 6.83, always the median gain | 2,231 |
+| man or zone | accuracy, at the snap | 69.5% | 57.2%, always zone | 3,195 |
+| coverage shell | accuracy, at the snap | 44.6% | 36.4%, always the most common shell | 3,195 |
+| man or zone | accuracy, 2 s after the snap | 76.8% | 58.3%, always zone | 2,652 |
+| coverage shell | accuracy, 2 s after the snap | 59.1% | 35.7%, always the most common shell | 2,652 |
+| catch | calibration, worst of five bins | off by 3.1 points | 0, perfect | 3,246 |
+
+The always-zone baseline moves with the moment: 57.2% at the snap, 58.3% at 2 s, because
+only the 2,652 plays still going at 2 s count there. Yards gained when the quarterback threw
+to the model's option 1 / 2 / 3+ were 12.0 / 9.4 / 5.8 in the September write-up; no saved
+result reproduces that yet.
 
 **Role assignment** (`nfl roles-check`, 2,572 Big Data Bowl pass plays with no linemen in
 the data and 0.4 yd of noise, a hard version of film): quarterback picked out 71% from the

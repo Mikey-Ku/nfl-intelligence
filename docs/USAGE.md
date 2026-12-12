@@ -131,7 +131,7 @@ All through `uv run nfl <command>`; `--help` on any of them lists the flags.
 | Group | Command | What it does |
 |---|---|---|
 | Setup | `check` | environment check: weights, GPU timing, screen capture, window titles |
-| | `data --season 2026` | fetch the season's public play-by-play and charting (nflverse; no account) |
+| | `data --season 2026` | fetch the season's public play-by-play and charting, and the league's published per-player stats (nflverse; no account) |
 | | `windows [query]` | list capturable windows |
 | Run | `overlay --window NAME` | live overlay and stats panel on a playing video |
 | | `capture --window NAME` | save the raw window capture to a clip |
@@ -139,6 +139,7 @@ All through `uv run nfl <command>`; `--help` on any of them lists the flags.
 | | `replay CSV` | top-down replay video from a tracking CSV |
 | | `game-table CSVS... --out` | one table for a game: a row per player per play |
 | Check | `plays-check LOGS...` | mark play logs against the play-by-play and the official charting |
+| | `stats-check CSVS... [--out]` | film against the league's published stats: cushion, separation, time to throw and to the line, per player per game, after checking the definitions on Big Data Bowl tracking |
 | | `roles-check --weeks 1-3` | mark role assignment against real Big Data Bowl snaps |
 | | `truth VIDEO CSV --shot N` | click where each player stands, every half second: hand-labelled truth for a play |
 | | `eval PRED TRUTH` | score a tracking CSV against that truth: yards error, recall, ID switches among the players it names, MOTA |
@@ -205,7 +206,7 @@ to move.
     his box, a labeller clicks a little higher); ID switches count changes of `slot`.
   - `uv run nfl value-train` retrains the value models and prints the held-out AUC and
     calibration.
-- **The code**: `uv run pytest` runs 215 tests on synthetic frames and tracks; no footage
+- **The code**: `uv run pytest` runs the tests on synthetic frames and tracks; no footage
   is needed or used.
 
 ### Hand-labelling a play
