@@ -114,12 +114,17 @@ league's published per-player numbers from nflverse; details in [STATUS.md](STAT
 | coverage shell | accuracy, at the snap | 44.6% | 36.4%, always the most common shell | 3,195 |
 | man or zone | accuracy, 2 s after the snap | 76.8% | 58.3%, always zone | 2,652 |
 | coverage shell | accuracy, 2 s after the snap | 59.1% | 35.7%, always the most common shell | 2,652 |
+| catch and yards | yards gained, threw to option 1 | 12.0 | 8.2, every held-out throw | 765 |
+| catch and yards | yards gained, threw to option 2 | 9.4 | 8.2, every held-out throw | 806 |
+| catch and yards | yards gained, threw to option 3+ | 5.8 | 8.2, every held-out throw | 1,675 |
 | catch | calibration, worst of five bins | off by 3.1 points | 0, perfect | 3,246 |
 
 The always-zone baseline moves with the moment: 57.2% at the snap, 58.3% at 2 s, because
-only the 2,652 plays still going at 2 s count there. Yards gained when the quarterback threw
-to the model's option 1 / 2 / 3+ were 12.0 / 9.4 / 5.8 in the September write-up; no saved
-result reproduces that yet.
+only the 2,652 plays still going at 2 s count there. "Option 1" is the receiver the models
+gave the most expected yards at the moment of the throw; the quarterbacks threw there on 765
+of the 3,246 held-out passes and gained 12.0 yd a throw, against 5.8 when they threw to a
+third option or worse. That is a link, not proof the model knows better: some of it is the
+quarterback seeing the same open man.
 
 **Role assignment** (`nfl roles-check`, 2,572 Big Data Bowl pass plays with no linemen in
 the data and 0.4 yd of noise, a hard version of film): quarterback picked out 71% from the

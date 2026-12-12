@@ -131,7 +131,7 @@ All through `uv run nfl <command>`; `--help` on any of them lists the flags.
 | Group | Command | What it does |
 |---|---|---|
 | Setup | `check` | environment check: weights, GPU timing, screen capture, window titles |
-| | `data --season 2026` | fetch the season's public play-by-play and charting, and the league's published per-player stats (nflverse; no account) |
+| | `data --season 2026` | fetch the season's public play-by-play and charting, the weekly rosters (names for jersey numbers when the on-field list isn't on screen), and the league's published per-player stats (nflverse; no account) |
 | | `windows [query]` | list capturable windows |
 | Run | `overlay --window NAME` | live overlay and stats panel on a playing video |
 | | `capture --window NAME` | save the raw window capture to a clip |

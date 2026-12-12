@@ -34,3 +34,9 @@ def test_the_table_shows_the_snap_and_two_seconds_only():
     t = mr.table(mr.coverage(COVERAGE))
     assert "at the snap" in t and "2 s after the snap" in t and "1 s after" not in t
     assert "| man or zone | accuracy, 2 s after the snap | 77.0% | 58.0%, always zone | 700 |" in t
+
+
+def test_throws_are_filed_by_where_the_target_ranked():
+    by_play = {0: [(9.0, True), (4.0, False)], 1: [(9.0, False), (5.0, True), (1.0, False)],
+               2: [(9.0, False), (8.0, False), (2.0, True)], 3: [(3.0, False), (6.0, True)]}
+    assert mr.yards_by_rank(by_play, [15.0, 0.0, 4.0, 10.0]) == {"1": [15.0, 10.0], "2": [0.0], "3+": [4.0]}

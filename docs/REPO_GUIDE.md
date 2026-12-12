@@ -59,6 +59,7 @@ those rows, so anything built on the Big Data Bowl layout can read it.
 | `ocr.py` | Text off an image with Apple's Vision framework, on device. Returns each piece of text with its box and confidence. |
 | `playinfo.py` | Which play this is. Parses NFL Pro's header ("Q4 08:21 / 2ND & 7 / GB ON ATL 15") and the page's filter chips into a `PlayHeader`, finds its row in nflverse play-by-play, and joins FTN's charting. The `PlayRecord` carries the real yard line, down and distance, shotgun flag, hash mark, who was thrown to, and the result. |
 | `personnel.py` | NFL Pro's "On Field Players" list, read at full size. Gives the personnel grouping ("11 personnel", "nickel"), how many linemen and eligibles to expect, and names for receivers the formation identifies beyond doubt. |
+| `roster.py` | The two teams' active rosters for the game's week from nflverse, used only to name a jersey number when NFL Pro's on-field list was not on screen (the list still gives the personnel and the formation's names). |
 | `nflverse.py` | `nfl data`: fetches the season's public play-by-play and charting from nflverse's GitHub releases. No account needed. |
 
 ### Turning the picture into a play
@@ -120,7 +121,7 @@ those rows, so anything built on the Big Data Bowl layout can read it.
 | `docs/results/models.json` | The committed record of those scores (the models themselves are not committed). |
 | `scripts/export_demo.py` | Writes the browser demo's data from a run: positions in yards and the play log, never film. `--sample` writes the made-up sample play. |
 | `demo/` | The browser demo: a static page that replays tracked plays from above with the read and the value (see `demo/README.md`). |
-| `tests/` | 228 tests, synthetic data only, no footage. `formations.py` is the shared synthetic play (a shotgun formation and a film of it); `conftest.py` runs Qt offscreen. Each `test_*.py` matches a module or a stage. |
+| `tests/` | 234 tests, synthetic data only, no footage. `formations.py` is the shared synthetic play (a shotgun formation and a film of it); `conftest.py` runs Qt offscreen. Each `test_*.py` matches a module or a stage. |
 | `README.md` | The front page: what it does, what it looks like, quick start. |
 | `docs/USAGE.md` | Every command and flag, output files, training, how to know it is working. |
 | `docs/STATUS.md` | Where each capability stands, with its measured number, what is next, known limits. |

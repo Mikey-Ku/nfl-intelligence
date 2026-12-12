@@ -76,13 +76,58 @@ def calibration(model_path: Path, data: Path, outcomes: Path) -> dict:
 SHOWN = ("at the snap", "2 s after the snap")      # the table shows these two; the JSON has every moment
 
 
+def yards_by_rank(by_play: dict[int, list[tuple[float, bool]]], gained: list[float]) -> dict[str, list[float]]:
+    """Each play's yards gained, filed under where its target ranked by expected yards: 1, 2 or 3+."""
+    groups: dict[str, list[float]] = {"1": [], "2": [], "3+": []}
+    for i, opts in by_play.items():
+        order = sorted(opts, key=lambda o: -o[0])
+        rank = next(k for k, o in enumerate(order, 1) if o[1])
+        groups["1" if rank == 1 else "2" if rank == 2 else "3+"].append(gained[i])
+    return groups
+
+
+def option_ranks(model_path: Path, data: Path, outcomes: Path) -> list[dict]:
+    """Yards gained when the quarterback threw to the model's option 1, 2 or 3+ at the throw, on the
+    held-out weeks: every receiver scored at the throw, the real target ranked among them by
+    expected yards. Incompletions count as 0 yards, as in the play-by-play."""
+    import numpy as np
+
+    from nfl_intel.bdb import HZ, iter_plays, load_outcomes
+    from nfl_intel.value import PassValueModel, receiver_features, velocities
+    from nfl_intel.value_train import TEST_WEEKS
+
+    model = PassValueModel.load(model_path)
+    outs = load_outcomes(outcomes)
+    rows, keys, gained = [], [], []
+    for week in TEST_WEEKS:
+        for play in iter_plays(week, data, outs):
+            if play.qb < 0 or play.target < 0 or play.yards is None or len(play.xy) < 3 or play.target not in play.receivers:
+                continue
+            t = len(play.xy) - 1
+            v = velocities(play.xy, HZ)
+            for r in play.receivers:
+                rows.append(receiver_features(play.xy[t], v[t], r, play.qb, play.defenders, play.los, t / HZ))
+                keys.append((len(gained), r == play.target))
+            gained.append(float(play.yards))
+    p, y = model.score(np.array(rows))
+    expected = p * y
+    by_play: dict[int, list[tuple[float, bool]]] = {}
+    for (i, is_target), e in zip(keys, expected):
+        by_play.setdefault(i, []).append((float(e), is_target))
+    groups = yards_by_rank(by_play, gained)
+    every = [g for v in groups.values() for g in v]
+    return [{"model": "catch and yards", "metric": f"yards gained, threw to option {k}", "value": round(float(np.mean(v)), 1),
+             "baseline": round(float(np.mean(every)), 1), "baseline_is": "every held-out throw", "plays": len(v),
+             "tested_on": _weeks(TEST_WEEKS), "command": "scripts/model_results.py"} for k, v in groups.items() if v]
+
+
 def table(rows: list[dict]) -> str:
     out = ["| Model | Measure | Result | Baseline | Held-out plays |", "|---|---|---|---|---|"]
     for r in rows:
         if "bins" in r or r.get("when", SHOWN[0]) not in SHOWN:
             continue
         pct = r["metric"] == "accuracy"
-        f = (lambda x: f"{x:.1%}") if pct else (lambda x: f"{x:g}")
+        f = (lambda x: f"{x:.1%}") if pct else (lambda x: f"{x:.1f}") if r["metric"].startswith("yards gained") else (lambda x: f"{x:g}")
         what = r["metric"] + (f", {r['when']}" if "when" in r else "")
         out.append(f"| {r['model']} | {what} | {f(r['value'])} | {f(r['baseline'])}, {r['baseline_is']} | {r['plays']:,} |")
     cal = next((r for r in rows if "bins" in r), None)
@@ -109,6 +154,7 @@ def main(argv=None) -> None:
     outcomes = Path(a.outcomes) if a.outcomes else data.parent.parent / "nflverse" / "play_by_play_2023.parquet"
     if data.exists() and outcomes.exists():
         rows.append(calibration(models / "pass_value.pkl", data, outcomes))
+        rows += option_ranks(models / "pass_value.pkl", data, outcomes)
     else:
         print(f"no Big Data Bowl set at {data}: calibration not scored")
 
