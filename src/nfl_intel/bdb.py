@@ -44,7 +44,7 @@ class Play:
     yards: float | None = None
     epa: float | None = None
     desc: str = ""
-    # charted per play by NFL Next Gen Stats, published in nflverse participation data
+    # charted per play by the league, published in nflverse participation data
     pressure: bool | None = None
     time_to_throw: float | None = None
     man_zone: str | None = None        # "man" / "zone"
