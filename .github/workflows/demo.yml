@@ -1,0 +1,28 @@
+name: demo
+
+on:
+  push:
+    branches: [main]
+    paths: ["demo/**", "scripts/export_demo.py", ".github/workflows/demo.yml"]
+  pull_request:
+    paths: ["demo/**", "scripts/export_demo.py", ".github/workflows/demo.yml"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: demo
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: demo/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - name: Typecheck and build
+        run: npm run build

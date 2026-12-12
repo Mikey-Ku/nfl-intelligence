@@ -1,0 +1,11 @@
+# Plays proposed for the public demo (clip shot). Positions in yards and the play log only;
+# no film, frames or pixels. Michael decides which of these are published.
+live-06 2     # JAX at BAL: Lawrence to Boerkircher, 52 yd; the game no model trained on; throw found, option 1 of 5
+live-02 3     # CAR at CLE: Young to Tremayne, 16 yd; one of the five hand-labelled plays
+live-04 22    # CAR at CLE: Young to Evans, 11 yd; hand-labelled
+live-04 34    # CAR at CLE: Young to Coker, incomplete; throw found, option 1
+live-04 36    # CAR at CLE: sack, read as man, Cover 0
+live-06 50    # JAX at BAL: Lawrence to Washington, incomplete; read as man, Cover 0
+live-02 5     # CAR at CLE: Hubbard run, 1 yd; hand-labelled
+live-04 48    # CAR at CLE: Watson run, -2 yd; hand-labelled
+live-06 22    # JAX at BAL: Flowers run, 9 yd; hand-labelled, night game

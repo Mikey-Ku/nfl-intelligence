@@ -1,0 +1,13 @@
+{
+ "plays": [
+  {
+   "id": "sample",
+   "synthetic": true,
+   "play": "Sample play  2nd & 8",
+   "result": "to H, 14 yd (made up)",
+   "type": "pass",
+   "offense": "Blue",
+   "defense": "Orange"
+  }
+ ]
+}

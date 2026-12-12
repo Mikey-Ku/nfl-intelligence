@@ -41,3 +41,11 @@ models/
 # Local working notes for Claude Code and its worktrees
 CLAUDE.md
 .claude/
+
+# Browser demo: TypeScript is code here, not video. Real plays stay local until Michael
+# picks which are public; only the synthetic sample is committed.
+!demo/**/*.ts
+demo/node_modules/
+demo/dist/
+demo/public/export/plays/*
+!demo/public/export/plays/sample.json
