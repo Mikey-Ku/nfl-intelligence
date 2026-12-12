@@ -104,6 +104,7 @@ those rows, so anything built on the Big Data Bowl layout can read it.
 | `roles_check.py` | `nfl roles-check`: marks role assignment against 2,572 real snaps, with and without the charted hints. |
 | `plays_check.py` | `nfl plays-check`: marks a play log against the official charting (alignment, backs, box, rushers). |
 | `stats_check.py` | `nfl stats-check`: the tracking stats the league publishes per player per game (cushion, separation, time to throw, time to the line) measured on a run and set beside the published ones. The same arithmetic is checked on Big Data Bowl tracking against the published 2023 numbers first, and each film gap is read against how far a few plays' average strays on perfect tracking. |
+| `pile_check.py` | `nfl pile-check`: whether players keep who they are through a pile, checked without hand labels. The jersey number read on the film just before a player goes into a pile against the one read as he comes out (and the same on stretches with no pile, for the reader's own noise), and how fast a player would have to move around a pile exit. Results in `docs/results/pile_check.json`. |
 | `truth.py` | `nfl truth`: click where each player stands on frames of a run, half a second apart; clicks become yards through the run's own mapping, numbers carry by nearness; writes truth in the tracking schema. |
 | `evaluate.py` | `nfl eval`: position error (with its steady offset and the spread around it), recall, identity switches and MOTA against that truth. Players are paired after the offset is taken out, and identity is the field tracker's `slot`. A player marked as in a pile counts as found and not as named: the share named is reported beside the switches. |
 | `train.py` | `nfl prelabel` and `nfl train`: keyframes with detector boxes to correct, a dataset YAML, a two-stage YOLO fine-tune. |
@@ -119,7 +120,7 @@ those rows, so anything built on the Big Data Bowl layout can read it.
 | `scripts/make_readme_media.py` | Builds the README's two GIFs from `data/clips/live-02.mp4` with the current drawing code. |
 | `scripts/model_results.py` | Writes the trained models' held-out scores, each with its baseline and sample size, to `docs/results/models.json` and prints the SHOWCASE table. |
 | `docs/results/models.json` | The committed record of those scores (the models themselves are not committed). |
-| `tests/` | 232 tests, synthetic data only, no footage. `formations.py` is the shared synthetic play (a shotgun formation and a film of it); `conftest.py` runs Qt offscreen. Each `test_*.py` matches a module or a stage. |
+| `tests/` | 239 tests, synthetic data only, no footage. `formations.py` is the shared synthetic play (a shotgun formation and a film of it); `conftest.py` runs Qt offscreen. Each `test_*.py` matches a module or a stage. |
 | `README.md` | The front page: what it does, what it looks like, quick start. |
 | `docs/USAGE.md` | Every command and flag, output files, training, how to know it is working. |
 | `docs/STATUS.md` | Where each capability stands, with its measured number, what is next, known limits. |

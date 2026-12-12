@@ -1,0 +1,331 @@
+{
+  "about": "Identity through piles, checked without hand labels: nfl pile-check (src/nfl_intel/pile_check.py).",
+  "runs": [
+    "outputs/v14/live-02.csv",
+    "outputs/v14/live-03.csv",
+    "outputs/v14/live-04.csv",
+    "outputs/v14/live-06.csv"
+  ],
+  "total": {
+    "plays": 66,
+    "plays_with_a_pile_passage": 65,
+    "passages": 756,
+    "speed": {
+      "fast_yd_s": 11.0,
+      "window_s": 0.25,
+      "through_the_pile_over_fast": 0,
+      "through_the_pile_measured": 756,
+      "around_the_exit_over_fast": 10,
+      "around_the_exit_measured": 753,
+      "around_the_exit_over_fast_share": 0.0133,
+      "away_from_piles_over_fast_share": 0.0006,
+      "away_from_piles_windows": 152174,
+      "around_the_exit_median": 5.16,
+      "away_from_piles_median": 2.76
+    }
+  },
+  "by_clip": {
+    "live-02": {
+      "plays": 13,
+      "plays_with_a_pile_passage": 13,
+      "passages": 160,
+      "speed": {
+        "fast_yd_s": 11.0,
+        "window_s": 0.25,
+        "through_the_pile_over_fast": 0,
+        "through_the_pile_measured": 160,
+        "around_the_exit_over_fast": 0,
+        "around_the_exit_measured": 160,
+        "around_the_exit_over_fast_share": 0.0,
+        "away_from_piles_over_fast_share": 0.0002,
+        "away_from_piles_windows": 36896,
+        "around_the_exit_median": 5.16,
+        "away_from_piles_median": 2.88
+      }
+    },
+    "live-03": {
+      "plays": 2,
+      "plays_with_a_pile_passage": 2,
+      "passages": 19,
+      "speed": {
+        "fast_yd_s": 11.0,
+        "window_s": 0.25,
+        "through_the_pile_over_fast": 0,
+        "through_the_pile_measured": 19,
+        "around_the_exit_over_fast": 1,
+        "around_the_exit_measured": 19,
+        "around_the_exit_over_fast_share": 0.0526,
+        "away_from_piles_over_fast_share": 0.0007,
+        "away_from_piles_windows": 2695,
+        "around_the_exit_median": 5.18,
+        "away_from_piles_median": 3.37
+      }
+    },
+    "live-04": {
+      "plays": 27,
+      "plays_with_a_pile_passage": 26,
+      "passages": 287,
+      "speed": {
+        "fast_yd_s": 11.0,
+        "window_s": 0.25,
+        "through_the_pile_over_fast": 0,
+        "through_the_pile_measured": 287,
+        "around_the_exit_over_fast": 3,
+        "around_the_exit_measured": 284,
+        "around_the_exit_over_fast_share": 0.0106,
+        "away_from_piles_over_fast_share": 0.0005,
+        "away_from_piles_windows": 66920,
+        "around_the_exit_median": 5.09,
+        "away_from_piles_median": 2.42
+      }
+    },
+    "live-06": {
+      "plays": 24,
+      "plays_with_a_pile_passage": 24,
+      "passages": 290,
+      "speed": {
+        "fast_yd_s": 11.0,
+        "window_s": 0.25,
+        "through_the_pile_over_fast": 0,
+        "through_the_pile_measured": 290,
+        "around_the_exit_over_fast": 6,
+        "around_the_exit_measured": 290,
+        "around_the_exit_over_fast_share": 0.0207,
+        "away_from_piles_over_fast_share": 0.0011,
+        "away_from_piles_windows": 45663,
+        "around_the_exit_median": 5.26,
+        "away_from_piles_median": 3.1
+      }
+    }
+  },
+  "film": [
+    {
+      "levels": {
+        "sure": {
+          "across_a_pile": {
+            "same": 7,
+            "different": 2,
+            "one_side": 70,
+            "neither": 677,
+            "different_share_when_both_read": 0.2222
+          },
+          "no_pile": {
+            "same": 11,
+            "different": 1,
+            "one_side": 134,
+            "neither": 796,
+            "different_share_when_both_read": 0.0833
+          },
+          "p_more_different_across_a_pile": 0.388,
+          "across_a_pile_by_role": {
+            "everyone else": {
+              "same": 5,
+              "different": 2,
+              "one_side": 30,
+              "neither": 266,
+              "different_share_when_both_read": 0.2857
+            },
+            "linemen": {
+              "same": 2,
+              "different": 0,
+              "one_side": 40,
+              "neither": 411,
+              "different_share_when_both_read": 0.0
+            }
+          }
+        },
+        "any": {
+          "across_a_pile": {
+            "same": 17,
+            "different": 13,
+            "one_side": 147,
+            "neither": 579,
+            "different_share_when_both_read": 0.4333
+          },
+          "no_pile": {
+            "same": 25,
+            "different": 6,
+            "one_side": 203,
+            "neither": 708,
+            "different_share_when_both_read": 0.1935
+          },
+          "p_more_different_across_a_pile": 0.0399,
+          "across_a_pile_by_role": {
+            "everyone else": {
+              "same": 10,
+              "different": 4,
+              "one_side": 60,
+              "neither": 229,
+              "different_share_when_both_read": 0.2857
+            },
+            "linemen": {
+              "same": 7,
+              "different": 9,
+              "one_side": 87,
+              "neither": 350,
+              "different_share_when_both_read": 0.5625
+            }
+          }
+        }
+      },
+      "read_span_s": 1.0,
+      "control_gap_s": 1.5,
+      "sure": {
+        "min_score": 2.5,
+        "min_ratio": 2.0
+      }
+    },
+    {
+      "levels": {
+        "sure": {
+          "across_a_pile": {
+            "same": 10,
+            "different": 2,
+            "one_side": 97,
+            "neither": 647,
+            "different_share_when_both_read": 0.1667
+          },
+          "no_pile": {
+            "same": 12,
+            "different": 1,
+            "one_side": 146,
+            "neither": 516,
+            "different_share_when_both_read": 0.0769
+          },
+          "p_more_different_across_a_pile": 0.4687,
+          "across_a_pile_by_role": {
+            "everyone else": {
+              "same": 6,
+              "different": 2,
+              "one_side": 40,
+              "neither": 255,
+              "different_share_when_both_read": 0.25
+            },
+            "linemen": {
+              "same": 4,
+              "different": 0,
+              "one_side": 57,
+              "neither": 392,
+              "different_share_when_both_read": 0.0
+            }
+          }
+        },
+        "any": {
+          "across_a_pile": {
+            "same": 21,
+            "different": 19,
+            "one_side": 196,
+            "neither": 520,
+            "different_share_when_both_read": 0.475
+          },
+          "no_pile": {
+            "same": 33,
+            "different": 7,
+            "one_side": 210,
+            "neither": 425,
+            "different_share_when_both_read": 0.175
+          },
+          "p_more_different_across_a_pile": 0.004,
+          "across_a_pile_by_role": {
+            "everyone else": {
+              "same": 11,
+              "different": 7,
+              "one_side": 78,
+              "neither": 207,
+              "different_share_when_both_read": 0.3889
+            },
+            "linemen": {
+              "same": 10,
+              "different": 12,
+              "one_side": 118,
+              "neither": 313,
+              "different_share_when_both_read": 0.5455
+            }
+          }
+        }
+      },
+      "read_span_s": 2.0,
+      "control_gap_s": 1.5,
+      "sure": {
+        "min_score": 2.5,
+        "min_ratio": 2.0
+      }
+    },
+    {
+      "levels": {
+        "sure": {
+          "across_a_pile": {
+            "same": 10,
+            "different": 2,
+            "one_side": 119,
+            "neither": 625,
+            "different_share_when_both_read": 0.1667
+          },
+          "no_pile": {
+            "same": 25,
+            "different": 4,
+            "one_side": 130,
+            "neither": 301,
+            "different_share_when_both_read": 0.1379
+          },
+          "p_more_different_across_a_pile": 0.5774,
+          "across_a_pile_by_role": {
+            "everyone else": {
+              "same": 6,
+              "different": 2,
+              "one_side": 48,
+              "neither": 247,
+              "different_share_when_both_read": 0.25
+            },
+            "linemen": {
+              "same": 4,
+              "different": 0,
+              "one_side": 71,
+              "neither": 378,
+              "different_share_when_both_read": 0.0
+            }
+          }
+        },
+        "any": {
+          "across_a_pile": {
+            "same": 23,
+            "different": 22,
+            "one_side": 229,
+            "neither": 482,
+            "different_share_when_both_read": 0.4889
+          },
+          "no_pile": {
+            "same": 36,
+            "different": 22,
+            "one_side": 183,
+            "neither": 219,
+            "different_share_when_both_read": 0.3793
+          },
+          "p_more_different_across_a_pile": 0.1803,
+          "across_a_pile_by_role": {
+            "everyone else": {
+              "same": 13,
+              "different": 7,
+              "one_side": 87,
+              "neither": 196,
+              "different_share_when_both_read": 0.35
+            },
+            "linemen": {
+              "same": 10,
+              "different": 15,
+              "one_side": 142,
+              "neither": 286,
+              "different_share_when_both_read": 0.6
+            }
+          }
+        }
+      },
+      "read_span_s": 3.0,
+      "control_gap_s": 1.5,
+      "sure": {
+        "min_score": 2.5,
+        "min_ratio": 2.0
+      }
+    }
+  ]
+}

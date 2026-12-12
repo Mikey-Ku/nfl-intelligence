@@ -140,6 +140,7 @@ All through `uv run nfl <command>`; `--help` on any of them lists the flags.
 | | `game-table CSVS... --out` | one table for a game: a row per player per play |
 | Check | `plays-check LOGS...` | mark play logs against the play-by-play and the official charting |
 | | `stats-check CSVS... [--out]` | film against the league's published stats: cushion, separation, time to throw and to the line, per player per game, after checking the definitions on Big Data Bowl tracking |
+| | `pile-check CSVS... [--out] [--film DIR] [--span S...]` | identity through piles without hand labels: exits that need an impossible burst of speed, and with `--film` the number read before and after each pile against the same with no pile |
 | | `roles-check --weeks 1-3` | mark role assignment against real Big Data Bowl snaps |
 | | `truth VIDEO CSV --shot N` | click where each player stands, every half second: hand-labelled truth for a play |
 | | `eval PRED TRUTH` | score a tracking CSV against that truth: yards error, recall, ID switches among the players it names, MOTA |
