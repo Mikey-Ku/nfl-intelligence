@@ -32,7 +32,7 @@ those rows, so anything built on the Big Data Bowl layout can read it.
 | File | What it does |
 |---|---|
 | `capture.py` | Three frame sources with the same `for idx, t, frame in source` shape. `WindowSource` grabs a window by id through Quartz (works when covered; HiDPI gives 2x pixels), `ScreenSource` grabs a screen region with mss, `VideoSource` reads a clip and, if `nfl capture` wrote a `.times.csv` beside it, uses the real capture times instead of the file's frame rate. `--start/--stop` live here. |
-| `imaging.py` | `shrink`: a fast resize for 4K frames with the same geometry as `cv2.resize`. Block-average by a whole number, then one linear resample. Replacing OpenCV's area resize with it took the pipeline from 10 to 18 fps. |
+| `imaging.py` | `shrink`: a fast resize for 4K frames with the same geometry as `cv2.resize`. Block-average by a whole number, then one linear resample. Replacing OpenCV's area resize with it took the pipeline of the time from 10 to 18 fps (timed during development, not saved). |
 
 ### Finding people
 
@@ -119,8 +119,10 @@ those rows, so anything built on the Big Data Bowl layout can read it.
 | `scripts/make_showcase.py` | Builds the two showcase videos from chosen plays with captions. |
 | `scripts/make_readme_media.py` | Builds the README's two GIFs from `data/clips/live-02.mp4` with the current drawing code. |
 | `scripts/model_results.py` | Writes the trained models' held-out scores, each with its baseline and sample size, to `docs/results/models.json` and prints the SHOWCASE table. |
+| `scripts/tracking_results.py` | Writes `docs/results/tracking.json`: `nfl eval` on the hand-labelled plays (error, recall, precision, identity changes, MOTA), the same plays with the stock detector as the baseline, `nfl plays-check` totals by game, and the fps each `nfl run` logged. Reads the local `outputs/` and `data/truth/`. |
+| `scripts/detector_results.py` | Writes `docs/results/detector.json`: the stock and fine-tuned YOLO11 weights on the 55 held-out hand-corrected frames, boxes paired to labelled players at IoU 0.5. Reads the local `data/labels/` and weights. |
 | `docs/results/models.json` | The committed record of those scores (the models themselves are not committed). |
-| `tests/` | 239 tests, synthetic data only, no footage. `formations.py` is the shared synthetic play (a shotgun formation and a film of it); `conftest.py` runs Qt offscreen. Each `test_*.py` matches a module or a stage. |
+| `tests/` | 247 tests, synthetic data only, no footage. `formations.py` is the shared synthetic play (a shotgun formation and a film of it); `conftest.py` runs Qt offscreen. Each `test_*.py` matches a module or a stage. |
 | `README.md` | The front page: what it does, what it looks like, quick start. |
 | `docs/USAGE.md` | Every command and flag, output files, training, how to know it is working. |
 | `docs/STATUS.md` | Where each capability stands, with its measured number, what is next, known limits. |

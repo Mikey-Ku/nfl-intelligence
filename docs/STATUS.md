@@ -9,7 +9,7 @@ to see each of these for yourself on a run.
 
 | Capability | Status | Measured | How to check |
 |---|---|---|---|
-| Player detection and tracking | Working; fine-tuned detector available | 17-18 fps on 4K with full analysis; 0.72-0.98 yd and 84-94% found on five labelled plays from two games; 0.89 yd on the wider field; identity 7-18 counted changes a play on those five among the 86% of positions it names (see Hand-labelled truth) | `nfl run --shots`, the panel's tracking line |
+| Player detection and tracking | Working; fine-tuned detector available | 13.3 to 14.5 fps on 3024x1654 captures with full analysis (`docs/results/tracking.json`); 0.72-0.98 yd and 84-94% found on five labelled plays from two games; 0.89 yd on the wider field; identity 7-18 counted changes a play on those five among the 86% of positions it names (see Hand-labelled truth) | `nfl run --shots`, the panel's tracking line |
 | Team split by jersey colour | Working before the snap; after it the tracker goes by the kits | right about two boxes in three after the snap on dark jerseys with big white numbers | overlay colours |
 | Which team a box shows (kits) | Working | taught each play by the line-up; players' identities sit on a box in the other side's kit for 0.3 player-seconds a play over 66 plays (17 with the old matching) | `kits` in the play log |
 | Piles shown as one area | Working | after the snap, four or more from both teams packed within two yards are one outline and a head count, with nobody in it named; 9% of player positions over 66 plays | white outline on `--shots` frames, shaded circle on `--topdown` |
@@ -26,7 +26,7 @@ to see each of these for yourself on a run.
 | Throw grade | Experimental | throw moment within 0.6 s only 69% of the time | marked firm only when the rank holds |
 | Against the league's published stats | Working, small sample | separation leans -0.13 yd against the published numbers over 5 receiver-games, 3 of them as close as perfect tracking would be on as few plays; time to the line 0.15 to 0.52 s off for 3 runners; time to throw right for one game, a second short for the other (see below) | `nfl stats-check` |
 | Game table | Working | 621 player-plays over 42 plays on the test game | `nfl game-table` |
-| Detector fine-tuning | Done once, on 275 corrected frames | players found 80.5% → 91.1% on 55 held-out frames; see below | `nfl prelabel`, `nfl boxes`, `nfl train` |
+| Detector fine-tuning | Done once, on 275 corrected frames | players found 80.5% → 91.1% on 55 held-out frames (`docs/results/detector.json`); see below | `nfl prelabel`, `nfl boxes`, `nfl train` |
 | Officials and the bench | Officials dropped by sight with the fine-tuned detector, by count and position with the stock one, and given no box or team either way; the bench kept out by the border measured in yards | boxes on an official 53 → 4 on the held-out frames; a side is never more than eleven, on the panel or in boxes: after the snap a man nobody has named is boxed only while his side is short of eleven, so the official on the sideline is not; with a play read the panel shows a block for each side in place of the counts | |
 
 ## Role assignment in detail

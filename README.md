@@ -18,7 +18,8 @@
 The NFL tracks every player with chips in their shoulder pads, and that data stays with the
 league. This project rebuilds the same picture from the one thing anyone can watch: the
 film. It finds the 22 players, maps the painted field to real yards, reads which play it is
-off the screen, and redraws the play from above as it happens, live at 17-18 frames a second.
+off the screen, and redraws the play from above as it happens. On saved screen captures the
+full pipeline runs at 13 to 14.5 frames a second on a laptop.
 
 ## What you see
 
@@ -38,16 +39,19 @@ moments it swung and why.
   <tr>
     <td align="center"><h3>78 / 78</h3>runs and passes on three games (27 minutes of film) read off the screen and matched to the play-by-play</td>
     <td align="center"><h3>66 / 66</h3>quarterbacks picked out at the snap on every charted play, checked against FTN charting</td>
-    <td align="center"><h3>0.89 yd</h3>between a tracked player and the same player clicked by hand: 1,531 positions, five plays, two games (target: about 1 yd)</td>
+    <td align="center"><h3>0.89 yd</h3>mean error between a tracked player and the same player clicked by hand: 1,531 positions, five plays, two games (0.78 to 1.02 by play; target: about 1 yd)</td>
   </tr>
   <tr>
-    <td align="center"><h3>90%</h3>of those 1,531 hand-labelled positions found (the stock detector: 59% on the first play)</td>
+    <td align="center"><h3>90%</h3>of those 1,531 hand-labelled positions found (the stock detector, same code: 66% of 1,223 on four of the plays)</td>
     <td align="center"><h3>AUC 0.76</h3>catch model on the league's own tracking data, 3,246 held-out plays (chance: 0.5)</td>
-    <td align="center"><h3>17-18 fps</h3>on 4K capture with the full analysis, Apple M5</td>
+    <td align="center"><h3>13-14.5 fps</h3>full pipeline on saved 3024x1654 captures, three clips of game play (33,927 frames), Apple M5</td>
   </tr>
 </table>
 
-Where each number comes from: [docs/SHOWCASE.md](docs/SHOWCASE.md).
+Where each number comes from: [docs/SHOWCASE.md](docs/SHOWCASE.md). The tracking, speed and
+detector numbers are written by `scripts/tracking_results.py` and `scripts/detector_results.py`
+to [docs/results/](docs/results); the models' by `scripts/model_results.py`. The 78 / 78 count of
+plays identified and the plays-worked-out row below are in docs/STATUS.md but not yet in a results file.
 
 ## How it works
 
@@ -74,9 +78,9 @@ never seen in training.
 |---|---|---|
 | Plays worked out, of those identified | 43 of 49 | 24 of 29 |
 | Quarterback picked out | 42 of 42 | 24 of 24 |
-| Passes given a live value | 24 of 24 | 11 of 12 |
-| Players named by number, a play | 5.7 | 0.7 |
-| Tracked against hand-clicked positions | 0.78 to 1.02 yd | 0.84 yd |
+| Passes given a live value | 24 of 24 | 12 of 12 |
+| Players named by number, a play | 6.6 | 0.8 |
+| Tracked against hand-clicked positions, mean error by play | 0.78 to 1.02 yd | 0.84 yd |
 
 **Against the league's published stats.** The league publishes a few tracking stats per
 player per game. `nfl stats-check` measures them on the film and sets them beside the
@@ -89,7 +93,7 @@ same few plays would usually be; time to the line is 0.15 to 0.5 s off for three
 Time to throw is right in one game and a second short in the other, which the check traces
 to the film not seeing the ball (below). A small sample, 17 player-games.
 
-**Not solved yet:**
+### Limits
 
 - **Who is who in a crowd.** 13 identity changes a play against a target of 2. A pile is drawn as one area, and nobody in it is named until he comes out.
 - **Dark jerseys.** The number reader has seen mostly light ones, so names barely carry to a new game.
@@ -101,7 +105,7 @@ to the film not seeing the ball (below). A small sample, 17 player-games.
 
 ## Quick start
 
-Python 3.12 and [uv](https://docs.astral.sh/uv/), on a Mac with Apple silicon (window capture and the text recognition are macOS only).
+Python 3.12 and [uv](https://docs.astral.sh/uv/), on a Mac with Apple silicon (window capture and the text recognition are macOS only). No API keys or accounts are needed; the tests (`uv run pytest`) run on Linux too, with no film.
 
 ```bash
 uv sync --all-groups
