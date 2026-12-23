@@ -29,7 +29,7 @@
     },
     {
       "detector": "fine-tuned",
-      "weights": "detect/nfl/weights/best.pt",
+      "weights": "runs/detect/nfl/weights/best.pt",
       "kept_class": [
         "player"
       ],

@@ -100,7 +100,7 @@ def score(weights: Path, frames: list[Path], labels: Path) -> dict:
         for k in total:
             total[k] += s[k]
     return {
-        "weights": weights.name if weights.parent.name != "weights" else "/".join(weights.parts[-4:]),
+        "weights": weights.name if weights.parent.name != "weights" else "/".join(weights.parts[-5:]),
         "kept_class": [det.model.names[c] for c in det.classes] if det.classes else "all",
         "players_found": round(total["found"] / total["players"], 4),
         "boxes_that_are_players": round(total["found"] / total["kept"], 4) if total["kept"] else None,
