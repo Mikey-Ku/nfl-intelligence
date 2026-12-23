@@ -6,6 +6,7 @@ film and anything made from it stay on the machine; this file is the committed r
 
   1. `nfl eval` on each hand-labelled play: `<runs>/<clip>.csv` against `<truth>/<clip>.<shot>.csv`.
      Position error, recall, precision, identity changes and MOTA (multi-object tracking accuracy).
+     With a run of the stock detector on disk, the same plays scored with it as the baseline.
   2. `nfl plays-check` on the runs' play logs (`<runs>/*.plays.json`) against FTN charting.
   3. Throughput: the `(N fps)` line each `nfl run` prints at the end, read from its saved log
      (`<logs>/<run>.<clip>.log`). This is the offline pipeline on a saved screen capture, every
@@ -89,6 +90,39 @@ def hand_labelled(runs: Path, truth: Path) -> dict:
     }
 
 
+def detector_baseline(outputs: Path, truth: Path, stock: str, tuned: str) -> dict:
+    """The same hand-labelled plays scored on two runs of the same code that differ only in the
+    detector weights: stock COCO against fine-tuned. Plays where either run placed nobody (the
+    field did not lock) are left out, so both sides cover the same plays."""
+    pairs = []
+    for t in sorted(truth.glob("*.csv")):
+        clip = t.stem.split(".")[0]
+        a, b = outputs / stock / f"{clip}.csv", outputs / tuned / f"{clip}.csv"
+        if a.exists() and b.exists():
+            s, f = eval_play(a, t), eval_play(b, t)
+            if s["placed_positions"] and f["placed_positions"]:
+                pairs.append((s, f))
+    if not pairs:
+        return {}
+
+    def side(rows: list[dict]) -> dict:
+        labelled = sum(p["labelled_positions"] for p in rows)
+        return {"recall_pooled": round(sum(round(p["recall"] * p["labelled_positions"]) for p in rows) / labelled, 4),
+                "recall_by_play": [p["recall"] for p in rows],
+                "mota_by_play": [p["mota"] for p in rows]}
+
+    return {
+        "command": f"nfl eval outputs/{stock}/<clip>.csv and outputs/{tuned}/<clip>.csv against each truth file",
+        "what_is_compared": "players found on the hand-labelled plays with the stock detector (the baseline) and the "
+                            "fine-tuned one, same code otherwise. These runs predate the field-width fix, so their yard "
+                            "errors are not comparable with the main table and are left out.",
+        "plays": [s["play"] for s, _ in pairs],
+        "labelled_positions": sum(s["labelled_positions"] for s, _ in pairs),
+        "stock": side([s for s, _ in pairs]),
+        "fine_tuned": side([f for _, f in pairs]),
+    }
+
+
 def charting(runs: Path) -> dict:
     from nfl_intel.plays_check import mark
 
@@ -152,6 +186,8 @@ def main(argv=None) -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--root", default=str(ROOT), help="checkout holding outputs/ and data/ (both local, never committed)")
     ap.add_argument("--run", default="v14", help="the run folder under outputs/ to score")
+    ap.add_argument("--stock-run", default="v5-stock", help="a run with the stock detector, for the baseline")
+    ap.add_argument("--tuned-run", default="v5", help="the same code with the fine-tuned detector")
     ap.add_argument("--out", default=str(OUT))
     a = ap.parse_args(argv)
 
@@ -162,6 +198,7 @@ def main(argv=None) -> None:
                  "logs for speed. The film and the runs stay on the machine; written by scripts/tracking_results.py.",
         "run": f"outputs/{a.run}",
         "hand_labelled": hand_labelled(runs, root / "data" / "truth"),
+        "detector_baseline": detector_baseline(root / "outputs", root / "data" / "truth", a.stock_run, a.tuned_run),
         "charting": charting(runs),
         "throughput": throughput(root / "outputs", a.run, root / "data" / "clips"),
     }
@@ -176,6 +213,10 @@ def main(argv=None) -> None:
               f"mean of plays ({m['position_error_yd_range'][0]} to {m['position_error_yd_range'][1]}), "
               f"recall {m['recall_pooled']:.1%}, {m['placed_not_players']} of {m['placed_positions']:,} placed not players, "
               f"MOTA {m['mota_range'][0]} to {m['mota_range'][1]}")
+    b = doc["detector_baseline"]
+    if b:
+        print(f"players found on {len(b['plays'])} plays ({b['labelled_positions']:,} positions): stock {b['stock']['recall_pooled']:.1%}, "
+              f"fine-tuned {b['fine_tuned']['recall_pooled']:.1%}")
     if c:
         t = c["total"]
         print(f"charting: quarterback named {t['quarterback named']} of {t['plays']}, passes valued {t['passes valued']} of {t['passes']}")

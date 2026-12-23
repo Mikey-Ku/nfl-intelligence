@@ -41,4 +41,4 @@ def test_nothing_on_disk_writes_empty_sections(tmp_path):
     out = tmp_path / "tracking.json"
     tr.main(["--root", str(tmp_path), "--out", str(out)])
     doc = json.loads(out.read_text())
-    assert doc["hand_labelled"] == {} and doc["charting"] == {} and doc["throughput"] == {}
+    assert doc["hand_labelled"] == {} and doc["detector_baseline"] == {} and doc["charting"] == {} and doc["throughput"] == {}

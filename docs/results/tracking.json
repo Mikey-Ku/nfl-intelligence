@@ -126,6 +126,47 @@
       }
     ]
   },
+  "detector_baseline": {
+    "command": "nfl eval outputs/v5-stock/<clip>.csv and outputs/v5/<clip>.csv against each truth file",
+    "what_is_compared": "players found on the hand-labelled plays with the stock detector (the baseline) and the fine-tuned one, same code otherwise. These runs predate the field-width fix, so their yard errors are not comparable with the main table and are left out.",
+    "plays": [
+      "live-02.shot3",
+      "live-02.shot5",
+      "live-04.shot22",
+      "live-04.shot48"
+    ],
+    "labelled_positions": 1223,
+    "stock": {
+      "recall_pooled": 0.6631,
+      "recall_by_play": [
+        0.5894,
+        0.6429,
+        0.6667,
+        0.7524
+      ],
+      "mota_by_play": [
+        0.483,
+        0.549,
+        0.497,
+        0.655
+      ]
+    },
+    "fine_tuned": {
+      "recall_pooled": 0.9027,
+      "recall_by_play": [
+        0.9172,
+        0.8377,
+        0.9183,
+        0.9381
+      ],
+      "mota_by_play": [
+        0.841,
+        0.695,
+        0.794,
+        0.847
+      ]
+    }
+  },
   "charting": {
     "command": "nfl plays-check <run>/*.plays.json",
     "what_is_compared": "what the film analysis decided about each run or pass against FTN's charting of the same play",
