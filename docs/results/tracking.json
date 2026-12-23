@@ -1,0 +1,290 @@
+{
+  "about": "The film pipeline measured against outside references: hand-clicked positions, FTN charting, and run logs for speed. The film and the runs stay on the machine; written by scripts/tracking_results.py.",
+  "run": "outputs/v14",
+  "hand_labelled": {
+    "command": "nfl eval <run csv> <truth csv>, once per play",
+    "what_is_compared": "each tracked player against the same player clicked by hand on the film; the clicks are put into yards by the run's own field mapping, so mapping error is not in this number",
+    "baseline": "none measured on these plays; the project's target was about 1 yd",
+    "plays": 5,
+    "frames": 70,
+    "labelled_positions": 1531,
+    "summary": {
+      "position_error_yd_mean_of_plays": 0.89,
+      "position_error_yd_range": [
+        0.78,
+        1.02
+      ],
+      "error_around_offset_yd_mean_of_plays": 0.37,
+      "recall_pooled": 0.8968,
+      "placed_positions": 1377,
+      "placed_not_players": 4,
+      "mota_range": [
+        0.782,
+        0.912
+      ],
+      "id_switches_mean_of_plays": 13.2,
+      "id_switches_range": [
+        7,
+        18
+      ]
+    },
+    "by_play": [
+      {
+        "play": "live-02.shot3",
+        "game": "built on",
+        "frames": 14,
+        "labelled_positions": 302,
+        "placed_positions": 277,
+        "position_error_yd": 1.02,
+        "steady_offset_yd": [
+          0.16,
+          0.92
+        ],
+        "error_around_offset_yd": 0.38,
+        "recall": 0.9172,
+        "precision": 1.0,
+        "false_positives": 0,
+        "id_switches": 10,
+        "share_named": 0.874,
+        "mota": 0.884
+      },
+      {
+        "play": "live-02.shot5",
+        "game": "built on",
+        "frames": 14,
+        "labelled_positions": 308,
+        "placed_positions": 259,
+        "position_error_yd": 0.93,
+        "steady_offset_yd": [
+          0.07,
+          0.79
+        ],
+        "error_around_offset_yd": 0.41,
+        "recall": 0.8377,
+        "precision": 0.9961,
+        "false_positives": 1,
+        "id_switches": 16,
+        "share_named": 0.709,
+        "mota": 0.782
+      },
+      {
+        "play": "live-04.shot22",
+        "game": "built on",
+        "frames": 14,
+        "labelled_positions": 306,
+        "placed_positions": 283,
+        "position_error_yd": 0.89,
+        "steady_offset_yd": [
+          0.23,
+          -0.79
+        ],
+        "error_around_offset_yd": 0.35,
+        "recall": 0.9183,
+        "precision": 0.9929,
+        "false_positives": 2,
+        "id_switches": 18,
+        "share_named": 0.968,
+        "mota": 0.853
+      },
+      {
+        "play": "live-04.shot48",
+        "game": "built on",
+        "frames": 14,
+        "labelled_positions": 307,
+        "placed_positions": 289,
+        "position_error_yd": 0.78,
+        "steady_offset_yd": [
+          -0.15,
+          0.72
+        ],
+        "error_around_offset_yd": 0.34,
+        "recall": 0.9381,
+        "precision": 0.9965,
+        "false_positives": 1,
+        "id_switches": 7,
+        "share_named": 0.753,
+        "mota": 0.912
+      },
+      {
+        "play": "live-06.shot22",
+        "game": "not trained on",
+        "frames": 14,
+        "labelled_positions": 308,
+        "placed_positions": 269,
+        "position_error_yd": 0.84,
+        "steady_offset_yd": [
+          -0.01,
+          -0.76
+        ],
+        "error_around_offset_yd": 0.36,
+        "recall": 0.8734,
+        "precision": 1.0,
+        "false_positives": 0,
+        "id_switches": 15,
+        "share_named": 0.978,
+        "mota": 0.825
+      }
+    ]
+  },
+  "detector_baseline": {
+    "command": "nfl eval outputs/v5-stock/<clip>.csv and outputs/v5/<clip>.csv against each truth file",
+    "what_is_compared": "players found on the hand-labelled plays with the stock detector (the baseline) and the fine-tuned one, same code otherwise. These runs predate the field-width fix, so their yard errors are not comparable with the main table and are left out.",
+    "plays": [
+      "live-02.shot3",
+      "live-02.shot5",
+      "live-04.shot22",
+      "live-04.shot48"
+    ],
+    "labelled_positions": 1223,
+    "stock": {
+      "recall_pooled": 0.6631,
+      "recall_by_play": [
+        0.5894,
+        0.6429,
+        0.6667,
+        0.7524
+      ],
+      "mota_by_play": [
+        0.483,
+        0.549,
+        0.497,
+        0.655
+      ]
+    },
+    "fine_tuned": {
+      "recall_pooled": 0.9027,
+      "recall_by_play": [
+        0.9172,
+        0.8377,
+        0.9183,
+        0.9381
+      ],
+      "mota_by_play": [
+        0.841,
+        0.695,
+        0.794,
+        0.847
+      ]
+    }
+  },
+  "charting": {
+    "command": "nfl plays-check <run>/*.plays.json",
+    "what_is_compared": "what the film analysis decided about each run or pass against FTN's charting of the same play",
+    "logs": [
+      "live-02.plays.json",
+      "live-03.plays.json",
+      "live-04.plays.json",
+      "live-06.plays.json"
+    ],
+    "total": {
+      "alignment marked": 66,
+      "alignment right": 66,
+      "backs marked": 66,
+      "backs right": 55,
+      "backs within one": 66,
+      "box marked": 66,
+      "box right": 36,
+      "box within one": 63,
+      "grades firm": 10,
+      "passes": 36,
+      "passes graded": 22,
+      "passes valued": 36,
+      "plays": 66,
+      "quarterback named": 66,
+      "rush marked": 36,
+      "rush right": 19,
+      "rush within one": 34,
+      "players named by number, a play": 4.5
+    },
+    "by_game": {
+      "built on": {
+        "alignment marked": 42,
+        "alignment right": 42,
+        "backs marked": 42,
+        "backs right": 37,
+        "backs within one": 42,
+        "box marked": 42,
+        "box right": 28,
+        "box within one": 42,
+        "grades firm": 7,
+        "passes": 24,
+        "passes graded": 15,
+        "passes valued": 24,
+        "plays": 42,
+        "quarterback named": 42,
+        "rush marked": 24,
+        "rush right": 14,
+        "rush within one": 24,
+        "players named by number, a play": 6.6
+      },
+      "not trained on": {
+        "alignment marked": 24,
+        "alignment right": 24,
+        "backs marked": 24,
+        "backs right": 18,
+        "backs within one": 24,
+        "box marked": 24,
+        "box right": 8,
+        "box within one": 21,
+        "grades firm": 3,
+        "passes": 12,
+        "passes graded": 7,
+        "passes valued": 12,
+        "plays": 24,
+        "quarterback named": 24,
+        "rush marked": 12,
+        "rush right": 5,
+        "rush within one": 10,
+        "players named by number, a play": 0.8
+      }
+    }
+  },
+  "throughput": {
+    "command": "nfl run data/clips/<clip>.mp4 --out outputs/v14/<clip>.csv; the fps it prints at the end",
+    "what_is_measured": "frames processed per second of wall time by the offline pipeline (decode, detect, track, map the field, analysis) on a saved screen capture, every frame, on an Apple M5. Not the live overlay, which reads the screen instead of a file.",
+    "machine": "Apple M5, PyTorch on MPS",
+    "clips_mostly_plays_fps_range": [
+      13.3,
+      14.5
+    ],
+    "by_clip": [
+      {
+        "clip": "live-02",
+        "frames": 7384,
+        "tracked_rows": 134545,
+        "fps": 14.5,
+        "log": "v14.live-02.log",
+        "logged": "2026-11-12",
+        "resolution": "3024x1654"
+      },
+      {
+        "clip": "live-03",
+        "frames": 11304,
+        "tracked_rows": 18418,
+        "fps": 26.0,
+        "log": "v14.live-03.log",
+        "logged": "2026-11-12",
+        "resolution": "3024x1654"
+      },
+      {
+        "clip": "live-04",
+        "frames": 13116,
+        "tracked_rows": 233640,
+        "fps": 14.3,
+        "log": "v14.live-04.log",
+        "logged": "2026-11-12",
+        "resolution": "3024x1654"
+      },
+      {
+        "clip": "live-06",
+        "frames": 13427,
+        "tracked_rows": 211552,
+        "fps": 13.3,
+        "log": "v14.live-06.log",
+        "logged": "2026-11-12",
+        "resolution": "3024x1658"
+      }
+    ],
+    "note": "A clip that is mostly breaks between plays has few players to track and runs faster (fewer than 5 tracked rows a frame is counted as such and left out of the range)."
+  }
+}

@@ -5,10 +5,10 @@ Michael Ku · December 2026 · [repository](https://github.com/Mikey-Ku/nfl-inte
 **Summary.** The NFL's player tracking comes from chips in the shoulder pads and is not
 public for the current season. This project rebuilds it from the film: it finds the 22
 players in NFL Pro's All-22 sideline view, maps the painted field to real yards, reads the
-play off the screen, and redraws the play from above, live at 17-18 frames a second on a
-laptop. On three games (78 runs and passes, one never used in training) it identifies
+play off the screen, and redraws the play from above, at 13 to 14.5 frames a second on a
+laptop (saved captures, full pipeline). On three games (78 runs and passes, one never used in training) it identifies
 every play and picks out every quarterback, and on five hand-labelled plays tracked players
-sit 0.89 yd from the same players clicked by hand. Measured the way the league
+sit a mean 0.89 yd from the same players clicked by hand. Measured the way the league
 measures it, separation comes off the film with no lean against the league's published numbers;
 the moment of the throw is where the film is blind.
 
@@ -18,7 +18,7 @@ the moment of the throw is where the film is blind.
 
 - **Players.** A YOLO11 detector, fine-tuned on 275 hand-corrected frames of this film,
   finds players (80.5% → 91.1% found on 55 held-out frames, and boxes on officials from
-  53 to 4). BoT-SORT follows them through the camera's pans.
+  53 to 4; `docs/results/detector.json`). BoT-SORT follows them through the camera's pans.
 - **The field.** The sideline camera is modelled as a level pan/tilt/zoom camera and fitted
   to the painted yard lines, hash marks and sideline border, so every foot on screen has a
   position in yards. The painted numbers and their arrows tie those yards to the real
@@ -85,7 +85,8 @@ gives a band: 2.1 yd for one play of separation, 1.2 for three.
   area with nobody in it named, rather than claiming identities the film can't show.
 - **Profile before optimising.** The detector was not the slow part: OpenCV's area resize
   of a 4K frame cost 40 ms. A block-average-then-linear resize with the same geometry took
-  the pipeline from 10 to 18 frames a second.
+  the pipeline of the time from 10 to 18 frames a second (timed during development, not
+  saved).
 - **Check claims on frames.** Two early results were wrong (a coasting track made the
   target look like the best throw; the huddle breaking was read as the snap). Both were
   caught by looking, and since then nothing is written down until it is checked.
@@ -107,6 +108,6 @@ gives a band: 2.1 yd for one play of separation, 1.2 for three.
   named, against a target of 2) and **dark jerseys**, which the number reader has rarely
   seen, are the main open problems in the tracking itself.
 
-*Code: Python 3.12, ~12,300 lines, 224 tests. Ultralytics YOLO11, BoT-SORT, PyTorch on
+*Code: Python 3.12, ~12,300 lines, tested in GitHub Actions on macOS and Ubuntu. Ultralytics YOLO11, BoT-SORT, PyTorch on
 Apple MPS, OpenCV, Apple Vision, Polars, scikit-learn; NFL Big Data Bowl 2026 tracking and
 nflverse play-by-play, FTN charting and the league's published player stats. Film and models stay outside the repository.*

@@ -5,14 +5,15 @@ it into the kind of live analysis the league shows from its sensor data: every p
 top-down field in real yards, who is who, the formation, the coverage read, and a running
 "play value" with a plus/minus for the pass the quarterback could throw right now.
 
-Built solo from 2026-09-25; as of 2026-12-12 about 12,300 lines of Python and 226 tests.
+Built solo from 2026-09-25; as of 2026-12-12 about 12,300 lines of Python. The test count is in
+[REPO_GUIDE.md](REPO_GUIDE.md) and the CI badge on the README.
 Public repository `Mikey-Ku/nfl-intelligence` (MIT).
 
 ## The one-minute version
 
 Film is the only input at run time. Pointed at the NFL Pro player, the pipeline:
 
-1. **Finds the players** with a pretrained YOLO detector and keeps identities with
+1. **Finds the players** with a YOLO11 detector fine-tuned on 275 hand-corrected frames and keeps identities with
    BoT-SORT, which compensates for the camera's pans.
 2. **Maps the field.** It finds the painted yard lines and hash marks, fits a level
    pan/tilt/zoom camera to them, and follows that camera frame to frame. Every foot on
@@ -53,7 +54,7 @@ FTN's official charting, 2026 week 3):
 | Defenders in the box, within one | 36 of 42 (exact 16) |
 | Pass rushers, within one | 21 of 24 (exact 6) |
 | Shotgun vs under centre, from the formation alone | 26 of 40 |
-| Throughput on a 3024x1654 capture, Apple M5 | about 17 frames a second |
+| Throughput on a 3024x1654 capture, Apple M5 | about 17 frames a second in that version's run logs (not saved to a results file); the current pipeline: 13.3 to 14.5 on the three clips of game play, [results/tracking.json](results/tracking.json) |
 
 **On film, three games** (the two above and a night game no model was trained on; 78 runs
 and passes, 27 minutes; the detector fine-tuned on 275 hand-corrected frames, passed with
@@ -70,17 +71,22 @@ and passes, 27 minutes; the detector fine-tuned on 275 hand-corrected frames, pa
 
 Over all three, 58 of 66 plays were anchored from the painted numbers and the other 8 from
 the direction the drive had already shown. Players found by the detector on 55 held-out
-frames: 80.5% stock, 91.1% fine-tuned.
+frames: 80.5% stock, 91.1% fine-tuned ([results/detector.json](results/detector.json), written by
+`scripts/detector_results.py`). The play counts above are also in
+[results/tracking.json](results/tracking.json) (`scripts/tracking_results.py`), except the plays
+identified, which are not saved yet.
 
 **Against positions labelled by hand** (`nfl truth`, then `nfl eval` on `outputs/v14`; five
-plays of 14 frames each, four from Panthers at Browns and one from the unseen night game):
+plays of 14 frames each, four from Panthers at Browns and one from the unseen night game;
+every row but the last two is in [results/tracking.json](results/tracking.json), with precision
+and MOTA, multi-object tracking accuracy, 0.78 to 0.91 by play):
 
 | | |
 |---|---|
 | Position error, mean of the five plays | 0.89 yd (0.78 to 1.02) |
 | The same with the steady foot-point offset removed | 0.37 yd (0.34 to 0.40) |
 | Where the mapping puts the far sideline's inner edge | within 0.1 yd on all three clips (0.7 to 3.0 yd inside before 2026-11-12) |
-| Labelled player positions found | 89.7% of 1,531 |
+| Labelled player positions found | 89.7% of 1,531; the stock detector with the same code found 66.3% of 1,223 on the four plays it was run on |
 | Placed players that were not players | 4 of 1,377 |
 | Identity changes a play, counted against the labels | 13 (7 to 18) among the 86% of positions named, players in a pile being shown as one area and not named; 22 naming every box, 28 before; the target is 2, and the labels trade players in a crowd themselves |
 | Player-seconds a play that an identity sat on a man of the other team | 0.3 over all 66 plays (`kits` in the play logs); 17.3 with the old matching |
@@ -150,7 +156,9 @@ camera (about 49 yd up, 23 degrees of tilt), which is good evidence the fit is p
   do after the snap. Marked against 2,572 real snaps, not eyeballed.
 - **Speed.** Profiling showed the slow part wasn't the model: OpenCV's area resizes of a 4K
   grab cost 40 ms a frame. A block-average-then-linear resize with the same geometry took
-  the pipeline from 10 to 18 fps and moved the mapping by a median of 0.03 yd.
+  the pipeline of the time from 10 to 18 fps and moved the mapping by a median of 0.03 yd
+  (timed during development, not saved; the pipeline has since grown and runs at 13.3 to
+  14.5 fps, [results/tracking.json](results/tracking.json)).
 - **Being honest about the snap and the value.** Two early results were wrong (a coasting
   track made the target look like the best throw; the huddle breaking was taken for the
   snap). Both were caught by looking at frames. Since then every claim is checked by eye or
@@ -165,11 +173,12 @@ camera (about 49 yd up, 23 degrees of tilt), which is good evidence the fit is p
   is marked firm only when the target's rank holds half a second either side, and few are.
 - **The end-zone angle** isn't mapped (the long lens defeats the camera model); the panel
   replays the sideline read in step with it instead.
-- **Officials** are told apart from players by count and position, not by sight.
+- **Officials** are told apart from players by sight only with the fine-tuned detector
+  (passed with `--weights`); the stock default goes by count and position.
 - **Values above 20 expected yards** on 4 of 22 passes are plausible (a receiver deep and
   open) but unverified.
-- **Detector fine-tuning** on corrected boxes is the next big step; most remaining errors
-  trace to the pretrained detector.
+- **The fine-tuned detector** has been tested only on frames from the two games it was trained
+  on; the third game is the check of how far it carries.
 
 ## Demo videos
 
