@@ -1,0 +1,45 @@
+{
+  "about": "The stock and the fine-tuned YOLO11 detector on the held-out hand-corrected frames. Written by scripts/detector_results.py; the frames, labels and weights stay on the machine.",
+  "held_out_frames": 55,
+  "training_frames": 220,
+  "labelled_players": 1108,
+  "labelled_referees": 55,
+  "held_out_from": "the same two games as the training frames (live-01 to live-04 clips), so a new game will show less",
+  "settings": {
+    "confidence": 0.3,
+    "image_size": 1280,
+    "tiles": 1,
+    "pairing": "one to one, best IoU first, IoU >= 0.5"
+  },
+  "baseline": "the stock COCO weights, keeping the person class",
+  "results": [
+    {
+      "detector": "stock",
+      "weights": "yolo11s.pt",
+      "kept_class": [
+        "person"
+      ],
+      "players_found": 0.8051,
+      "boxes_that_are_players": 0.7566,
+      "boxes_on_an_official": 53,
+      "players": 1108,
+      "found": 892,
+      "kept": 1179,
+      "on_officials": 53
+    },
+    {
+      "detector": "fine-tuned",
+      "weights": "detect/nfl/weights/best.pt",
+      "kept_class": [
+        "player"
+      ],
+      "players_found": 0.9106,
+      "boxes_that_are_players": 0.8882,
+      "boxes_on_an_official": 4,
+      "players": 1108,
+      "found": 1009,
+      "kept": 1136,
+      "on_officials": 4
+    }
+  ]
+}
